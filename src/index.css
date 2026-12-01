@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "./styles/brand.css";
+
+/* Brand tokens as Tailwind utilities: bg-pen, text-ink, bg-paper, font-display … */
+@theme {
+  --color-pen: #102870;
+  --color-navy: #09245e;
+  --color-paper: #ececec;
+  --color-ink: #14181f;
+  --color-muted: #5d636c;
+  --color-tile: rgba(200, 200, 200, 0.22);
+  --font-sans: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --ease-out-soft: cubic-bezier(.22, .8, .24, 1);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+@layer components {
+/* Headings: black weight, italic, 85% width — only headings are italic */
+.h-display { font-weight: 900; font-stretch: 85%; font-style: italic; letter-spacing: -0.01em; line-height: 1; color: var(--color-pen); }
+
+/* Landscape watermark for wide sections, portrait one on phones */
+.wm { background: var(--color-paper) url("/assets/watermark/watermark-wide-blue.webp") center / cover no-repeat fixed; }  /* fixed: same frame as the grey inside .tile, so the sketches line up */
+@media (hover: none), (max-width: 640px) { .wm { background-image: url("/assets/watermark/watermark-blue.webp"); background-attachment: scroll; background-size: 100% auto; background-position: center top; background-repeat: repeat-y; } }
+
+/* Cards: grey watermark inside, blue outside (print rule) */
+.tile {
+  background:
+    linear-gradient(var(--color-tile), var(--color-tile)),
+    url("/assets/watermark/watermark-wide-grey.webp") center / cover fixed;
+  border-radius: 14px;
+}
+@media (hover: none), (max-width: 640px) {
+  .tile { background: linear-gradient(var(--color-tile), var(--color-tile)), rgba(236, 236, 236, .82); }
+}
+
+/* Buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 48px; padding: 0 1.4em;
+  border-radius: 999px; font-weight: 800; font-size: 1rem; transition: transform .25s var(--ease-out-soft), box-shadow .25s var(--ease-out-soft), background-color .2s; }
+.btn:active { transform: scale(.97); }
+.btn--pen { background: var(--color-pen); color: #fff; box-shadow: 0 10px 24px -12px rgba(16, 40, 112, .7); }
+.btn--pen:hover { background: var(--color-navy); box-shadow: 0 14px 28px -12px rgba(16, 40, 112, .8); }
+.btn--line { color: var(--color-pen); box-shadow: inset 0 0 0 2px var(--color-pen); background: rgba(236, 236, 236, .7); }
+.btn--line:hover { background: #fff; }
+.btn:focus-visible, a:focus-visible { outline: 3px solid #f2b705; outline-offset: 3px; }
+
+/* Card lift */
+.lift { transition: transform .35s var(--ease-out-soft), box-shadow .35s var(--ease-out-soft); }
+.lift:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -26px rgba(16, 40, 112, .55); }
+.lift:hover .lift__img { transform: scale(1.04); }
+.lift__img { transition: transform .5s var(--ease-out-soft); }
+
+/* Finder results */
+@keyframes finder-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.finder-in { animation: finder-in .45s var(--ease-out-soft); }
+
+/* Reveal on scroll (set by useReveal) */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s var(--ease-out-soft), transform .7s var(--ease-out-soft); }
+.reveal.is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .lift, .lift__img, .btn { transition: none; }
+  .finder-in { animation: none; }
+}
+}

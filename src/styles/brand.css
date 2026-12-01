@@ -1,0 +1,117 @@
+/* Wonder Trading — brand layer shared with the price list & catalogue.
+   Paths assume the assets folder is served from /assets (Vite: public/assets). */
+
+@font-face {
+  font-family: "Archivo";
+  src: url("/assets/fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/assets/fonts/archivo-italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* colour */
+  --wt-pen: #102870;            /* primary: titles, headings, bars, buttons */
+  --wt-navy: #09245e;           /* logo navy */
+  --wt-paper: #ececec;          /* page background */
+  --wt-ink: #14181f;            /* body text */
+  --wt-muted: #6e737b;          /* captions, credits */
+  --wt-tile: rgba(200, 200, 200, 0.22);   /* cards / tiles over the watermark */
+  --wt-white: #ffffff;
+
+  /* type */
+  --wt-font: "Archivo", "Arial Narrow", Arial, sans-serif;
+  --wt-display-stretch: 85%;    /* headings: weight 900, italic, 85% width */
+
+  /* watermark */
+  --wt-watermark-opacity: 0.26; /* same strength as the inner print pages */
+}
+
+body {
+  margin: 0;
+  background: var(--wt-paper);
+  color: var(--wt-ink);
+  font-family: var(--wt-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Headings — only headings are italic (brand rule) */
+.wt-display, .wt-h {
+  font-family: var(--wt-font);
+  font-weight: 900;
+  font-stretch: var(--wt-display-stretch);
+  font-style: italic;
+  line-height: 1.05;
+  color: var(--wt-pen);
+}
+
+/* Title band — the solid pen-blue bar used for page titles in print */
+.wt-band {
+  display: grid;
+  place-items: center;
+  padding: 0.6em 1em;
+  background: var(--wt-pen);
+  color: var(--wt-white);
+  font-weight: 900;
+  font-stretch: var(--wt-display-stretch);
+  font-style: italic;
+}
+
+/* ───── Pump-sketch watermark ─────
+   .wt-watermark        section background, pre-faded on paper (lightest, fastest)
+   .wt-watermark--live  transparent sketches + CSS opacity (use over other colours) */
+.wt-watermark {
+  background-color: var(--wt-paper);
+  background-image: url("/assets/watermark/watermark-blue.webp");
+  background-size: cover;
+  background-position: center top;
+}
+.wt-watermark--live { position: relative; isolation: isolate; background: var(--wt-paper); }
+.wt-watermark--live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/assets/watermark/watermark-transparent.webp") center top / cover no-repeat;
+  opacity: var(--wt-watermark-opacity);
+  pointer-events: none;
+}
+
+/* Cards / tiles: grey watermark inside, blue outside (same rule as the print tables) */
+.wt-tile {
+  background:
+    linear-gradient(var(--wt-tile), var(--wt-tile)),
+    url("/assets/watermark/watermark-grey.webp") center top / cover fixed;
+  border-radius: 10px;
+}
+@media (hover: none) {               /* iOS ignores background-attachment: fixed */
+  .wt-tile { background: linear-gradient(var(--wt-tile), var(--wt-tile)), var(--wt-paper); }
+}
+
+/* Paper halo for small text sitting straight on the sketches */
+.wt-halo {
+  -webkit-text-stroke: 0.25em var(--wt-paper);
+  paint-order: stroke fill;
+}
+
+/* Square bullet used in the print lists */
+.wt-list { list-style: none; padding: 0; margin: 0; }
+.wt-list li { position: relative; padding-left: 1.1em; }
+.wt-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.38em;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--wt-pen);
+}
