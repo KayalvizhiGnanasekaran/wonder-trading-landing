@@ -10,32 +10,83 @@ export const CONTACT = {
 
 export const NAV = [
   { href: '#products', label: 'Products' },
-  { href: '#why', label: 'Why us' },
-  { href: '#buying', label: 'How to buy' },
-  { href: '#dealers', label: 'Dealers' },
-  { href: '#visit', label: 'Visit' },
+  { href: '#help', label: 'Help' },
+  { href: '#visit', label: 'Visit us' },
 ]
 
 export const HERO = {
-  eyebrow: 'Authorised dealer · Vanora Pumps, Coimbatore',
-  title: ['Direct from the', 'Vanora factory.'],
-  lead: 'Economy and premium models in every range, so you choose by budget, not by compromise. Every pump is tested in front of you before you take it home.',
+  title: ['Factory-direct pumps,', 'tested in front of you.'],
+  catalogue: '/assets/docs/wonder-trading-catalogue.pdf',
 }
 
-export const PROOF = [
-  { value: '16,000+', label: 'pumps supplied to Bangalore & Kerala since 2019' },
-  { value: '130+', label: 'dealers across Karnataka, Kerala & Tamil Nadu' },
-  { value: '1 + 1', label: 'years warranty + service warranty, with bill' },
-  { value: '100%', label: 'pumps tested before they leave the shop' },
-]
+// Hero background: standalone pump sketches drifting left to right; hover names the pump.
+// Only sketches of ranges we sell, some twice at another size. Irregular tight packing (wm/pack.py), seamless left-right,
+// running past the top and bottom edges so no empty band shows.
+// x, y, h in % of hero height (cqh); r = tilt in degrees; a = width / height of the image.
+// One key application per pump, shown in the hero pump label under the name
+export const PUMP_USES = {
+  agri: 'Irrigating farmland from open wells',
+  'openwell-black': 'Lifting water from an open well to the tank',
+  openwell: 'Lifting water from an open well to the tank',
+  borewell: 'Drawing water from deep borewells',
+  'sub-b': 'Drawing water from deep borewells',
+  monoblock: 'High-flow water for homes and farms',
+  'centrifugal-teal': 'High-flow water for homes and farms',
+  selfpriming: 'Sump to overhead tank, every day',
+  booster: 'Steady pressure for taps and showers',
+  suction: 'Filling tanks from a ground-level sump',
+}
 
-export const WHY = [
-  { icon: 'factory', title: 'Factory direct', text: 'Supplied straight from Vanora Pumps, Coimbatore.' },
-  { icon: 'scale', title: 'Economy & premium', text: 'Both options in every range, so the pump fits your budget as well as your water need.' },
-  { icon: 'gauge', title: 'Tested in front of you', text: 'We run every pump on our testing setup before you take it away. 100% tested, every time.' },
-  { icon: 'shield', title: '1 + 1 warranty', text: 'One year warranty plus one year service warranty on billed purchases. Terms vary by model.' },
-  { icon: 'list', title: 'Clear spare-part details', text: 'Transparent details of every spare part, so you know exactly what is inside your pump.' },
-  { icon: 'gift', title: 'Tape kit & a gift', text: 'Every individual customer gets a free tape kit and a complimentary gift with their pump.' },
+export const HERO_PUMPS = {
+  width: 214,
+  items: [
+    { img: 'booster', a: 1.338, name: 'Booster Pump', hp: '0.5–2.0 HP', x: 5.4, y: -2.3, h: 20.1, r: -8.8 },
+    { img: 'openwell-black', a: 1.487, name: 'Horizontal Openwell Submersible', hp: 'Domestic · 0.5–3.0 HP', x: 11.5, y: 31.3, h: 19.3, r: 0.1 },
+    { img: 'suction', a: 1.267, name: 'Suction Pump', hp: '0.5–1.0 HP', x: 11.6, y: 53.0, h: 23.4, r: -3.8 },
+    { img: 'centrifugal-teal', a: 1.244, name: 'Centrifugal Monoblock', hp: '0.5–2.0 HP', x: 44.4, y: 66.1, h: 16.3, r: 8.1 },
+    { img: 'openwell', a: 1.138, name: 'Horizontal Openwell Submersible', hp: 'Domestic · 0.5–3.0 HP', x: 44.7, y: 33.8, h: 21.9, r: 7.8 },
+    { img: 'monoblock', a: 1.201, name: 'Centrifugal Monoblock', hp: '0.5–2.0 HP', x: 44.7, y: 5.2, h: 23.9, r: 7.0 },
+    { img: 'selfpriming', a: 1.415, name: 'Self Priming Peripheral', hp: '0.5–1.5 HP', x: 54.4, y: 86.7, h: 17.0, r: -8.1 },
+    { img: 'selfpriming', a: 1.415, name: 'Self Priming Peripheral', hp: '0.5–1.5 HP', x: 67.5, y: 63.4, h: 18.1, r: 2.1 },
+    { img: 'suction', a: 1.267, name: 'Suction Pump', hp: '0.5–1.0 HP', x: 76.5, y: 30.7, h: 16.1, r: 2.5 },
+    { img: 'openwell', a: 1.138, name: 'Horizontal Openwell Submersible', hp: 'Domestic · 0.5–3.0 HP', x: 89.8, y: 1.0, h: 24.9, r: -8.0 },
+    { img: 'suction', a: 1.267, name: 'Suction Pump', hp: '0.5–1.0 HP', x: 95.1, y: 50.4, h: 16.4, r: 2.1 },
+    { img: 'booster', a: 1.338, name: 'Booster Pump', hp: '0.5–2.0 HP', x: 95.3, y: 74.0, h: 22.0, r: -2.6 },
+    { img: 'sub-b', a: 0.12, name: '4″ Borewell Submersible', hp: '0.5–7.5 HP', x: 122.9, y: 8.8, h: 50.4, r: -3.8 },
+    { img: 'booster', a: 1.338, name: 'Booster Pump', hp: '0.5–2.0 HP', x: 133.4, y: 49.7, h: 20.8, r: 8.2 },
+    { img: 'monoblock', a: 1.201, name: 'Centrifugal Monoblock', hp: '0.5–2.0 HP', x: 134.6, y: -3.3, h: 19.6, r: -7.4 },
+    { img: 'agri', a: 1.849, name: 'Horizontal Openwell Submersible', hp: 'Agriculture · 3.0–15.0 HP', x: 143.8, y: 82.4, h: 20.9, r: 0.2 },
+    { img: 'openwell-black', a: 1.487, name: 'Horizontal Openwell Submersible', hp: 'Domestic · 0.5–3.0 HP', x: 146.8, y: 21.3, h: 23.0, r: -7.4 },
+    { img: 'centrifugal-teal', a: 1.244, name: 'Centrifugal Monoblock', hp: '0.5–2.0 HP', x: 165.7, y: 49.8, h: 23.2, r: 7.6 },
+    { img: 'agri', a: 1.849, name: 'Horizontal Openwell Submersible', hp: 'Agriculture · 3.0–15.0 HP', x: 171.3, y: -2.7, h: 19.1, r: -4.6 },
+    { img: 'monoblock', a: 1.201, name: 'Centrifugal Monoblock', hp: '0.5–2.0 HP', x: 184.5, y: 83.1, h: 19.3, r: -3.4 },
+    { img: 'borewell', a: 0.17, name: '4″ Borewell Submersible', hp: '0.5–7.5 HP', x: 197.8, y: 19.3, h: 58.1, r: 0.8 },
+    { img: 'selfpriming', a: 1.415, name: 'Self Priming Peripheral', hp: '0.5–1.5 HP', x: 209.9, y: 84.8, h: 20.6, r: -0.4 },
+    { img: 'sub-b', a: 0.12, name: '4″ Borewell Submersible', hp: '0.5–7.5 HP', x: 212.8, y: 21.4, h: 61.7, r: 6.1 },
+  ],
+}
+
+// Hero bridge: what each buyer wants → what Wonder Trading gives. Approved facts only (persona doc, section 05).
+// cta = which hero button leads for this buyer.
+export const PERSONAS = [
+  { id: 'home', label: 'Home owner', icon: 'home', cta: 'finder',
+    want: 'Honest advice on the right pump, not the costly one.',
+    give: ['The right model for your water source, in economy or premium', 'Every pump tested in front of you before you take it', '1 + 1 warranty with bill, plus free tape kit and gift'] },
+  { id: 'plumber', label: 'Plumber', icon: 'wrench', cta: 'finder',
+    want: 'If the pump I recommend fails, my name fails.',
+    give: ['Every pump tested before it leaves the shop', 'Technical support on call while you install', 'Spare-part details shown openly'] },
+  { id: 'electrician', label: 'Electrician', icon: 'bolt', cta: 'finder',
+    want: 'A pump that starts first time, with the right panel to match.',
+    give: ['Every pump tested before it leaves the shop', 'Control panels and capacitors from the same counter', 'Technical support on call while you install'] },
+  { id: 'engineer', label: 'Engineer', icon: 'ruler', cta: 'catalogue',
+    want: 'Head and flow figures I can plan a site around.',
+    give: ['Head and flow for every model in the catalogue', 'Economy and premium models in every range', 'Every pump tested before it leaves the shop'] },
+  { id: 'builder', label: 'Builder', icon: 'building', cta: 'catalogue',
+    want: 'The same tested quality on every site, with a bill and warranty.',
+    give: ['Every pump tested before it leaves the shop', '1 + 1 warranty on bill purchase', 'Pumps and accessories from one shop'] },
+  { id: 'dealer', label: 'Dealer', icon: 'store', cta: 'catalogue',
+    want: 'Factory-direct price and stock that does not come back.',
+    give: ['Supplied direct from the factory in Coimbatore', '100% tested dispatch, so fewer returns', 'Delivered to your nearest transport hub'] },
 ]
 
 export const PRODUCTS = [
@@ -54,22 +105,24 @@ export const ACCESSORIES = [
   { img: 'control-panel', name: 'Pump Control Panel' }, { img: 'borewell-fittings', name: 'Borewell Fittings' },
 ]
 
-export const STEPS = [
-  { title: 'Visit the shop', text: 'Pumps are sold at our Trichy shop. Home delivery is for dealers only.' },
-  { title: 'Pick economy or premium', text: 'We show you both options in the range you need, so you choose by budget.' },
-  { title: 'Watch it tested', text: 'Your pump runs on our testing setup before it is packed. You see it work first.' },
-  { title: 'Take it home, with support', text: 'Bill, 1 + 1 warranty, tape kit and a gift. Our team guides your plumber and electrician by phone.' },
-]
-
-export const APPLICATIONS = [
-  { img: 'domestic', title: 'Homes' }, { img: 'agriculture', title: 'Farms & irrigation' },
-  { img: 'industrial', title: 'Industry' }, { img: 'buildings', title: 'Apartments & buildings' },
-]
-
 export const DEALERS = {
   title: 'For dealers',
-  lead: 'More than 100 dealers in Bangalore, 20 in Kerala and 10 in Tamil Nadu stock pumps through us.',
-  points: ['Full Vanora range, economy and premium', 'Delivered to your nearest transport hub', 'Technical support for your customers by phone'],
+  lead: 'Stock tested pumps with steady supply from the factory, and support for your customers after the sale.',
+  points: ['Full range, economy and premium', 'Delivered to your nearest transport hub', 'Technical support for your customers by phone'],
+}
+
+// Dealers & pumps sold section (after the persona bridge). Order = clockwise round the ring from the south-east.
+export const DEALER_NET = {
+  title: 'Our dealer network',
+  sold: '16,000+ pumps',
+  soldText: 'supplied to Bangalore & Kerala since 2019.',
+  hub: 'Trichy',
+  states: [
+    { label: 'Tamil Nadu', count: 10 },
+    { label: 'Kerala', count: 20 },
+    { label: 'Karnataka', count: 100, plus: true },
+  ],
+  caption: 'stock pumps through us.',
 }
 
 // "Find your pump" — a starting suggestion from the catalogue's application lists; the call confirms it.
@@ -103,7 +156,7 @@ export const HELP = {
   lead: 'Buying one pump for your home, stocking pumps for your shop, or sorting out one you already have — call and we will guide you.',
   cards: [
     { icon: 'store', title: 'Ready to buy?', text: 'Visit the shop, choose economy or premium, and watch your pump tested before you take it home.', cta: 'Call to check stock', href: 'tel' },
-    { icon: 'truck', title: 'Are you a dealer?', text: 'Stock the full Vanora range with delivery to your nearest transport hub.', cta: 'Dealer enquiry', href: '#dealers' },
+    { icon: 'truck', title: 'Are you a dealer?', text: 'Stock the full range with delivery to your nearest transport hub.', cta: 'Dealer details', href: '#dealers' },
     { icon: 'wrench', title: 'Need technical help?', text: 'Our team guides your plumber and electrician by phone, and helps with warranty on billed pumps.', cta: 'Call for support', href: 'tel' },
   ],
 }

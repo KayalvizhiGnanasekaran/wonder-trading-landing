@@ -16,6 +16,10 @@ const PATHS = {
   store: 'M3 9l1.6-5h14.8L21 9M3 9h18M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5',
   wrench: 'M14.7 6.3a4 4 0 0 0-5.4 5.1L3 17.7 6.3 21l6.3-6.3a4 4 0 0 0 5.1-5.4l-2.4 2.4-2.3-.6-.6-2.3z',
   chevron: 'M6 9l6 6 6-6',
+  bolt: 'M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2z',
+  ruler: 'M3 16.5 16.5 3 21 7.5 7.5 21zM7.5 12l2 2M10.5 9l2 2M13.5 6l2 2',
+  home: 'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',
+  building: 'M4 21V4h9v17M13 9h7v12M2 21h20M7.5 8h2M7.5 12h2M7.5 16h2M16 13h1.5M16 17h1.5',
 }
 export function Icon({ name, className = 'size-6' }) {
   return (
