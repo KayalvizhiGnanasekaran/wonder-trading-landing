@@ -13,26 +13,48 @@ const wrap = 'mx-auto w-full max-w-6xl px-4 sm:px-6'
 
 export function Header() {
   const [solid, setSolid] = useState(false)
+  const [open, setOpen] = useState(false)
   useEffect(() => {
     const on = () => setSolid(window.scrollY > window.innerHeight * 0.85)   // dark over the hero, paper after it
     on(); window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)
   }, [])
+  useEffect(() => {
+    if (!open) return
+    const esc = e => e.key === 'Escape' && setOpen(false)
+    window.addEventListener('keydown', esc)
+    return () => window.removeEventListener('keydown', esc)
+  }, [open])
+  const light = solid || open
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${solid ? 'bg-paper/90 shadow-[0_8px_24px_-18px_rgba(16,40,112,.6)] backdrop-blur-md' : ''}`}>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300 ${light ? 'bg-paper/95 shadow-[0_8px_24px_-18px_rgba(16,40,112,.6)] backdrop-blur-md' : ''}`}>
       <div className="grid h-[76px] w-full grid-cols-[1fr_auto] items-center gap-4 px-4 sm:px-7 lg:grid-cols-[1fr_auto_1fr]">
-        <a href="#top" className="flex shrink-0 items-center" aria-label="Wonder Trading home">
-          <img src={solid ? '/assets/logo/wt.svg' : '/assets/logo/wt-white.svg'} alt="Wonder Trading" className="h-8 w-auto sm:h-9" />
+        <a href="#top" onClick={() => setOpen(false)} className="flex shrink-0 items-center" aria-label="Wonder Trading home">
+          <img src={light ? '/assets/logo/wt.svg' : '/assets/logo/wt-white.svg'} alt="Wonder Trading" className="h-8 w-auto sm:h-9" />
         </a>
         <nav aria-label="Main" className={`hidden gap-1 rounded-lg p-1 lg:flex ${solid ? 'bg-ink/5' : 'bg-[#050b1c]/70 ring-1 ring-white/10 backdrop-blur-md'}`}>
           {NAV.map(n => (
             <a key={n.href} href={n.href} className={`rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors ${solid ? 'text-ink/80 hover:bg-white hover:text-pen' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}>{n.label}</a>
           ))}
         </nav>
-        <a href={`tel:${CONTACT.tel}`} aria-label={`Call us on ${CONTACT.phone}`} className={`btn justify-self-end !min-h-12 !rounded-lg !px-5 text-[15px] ${solid ? 'btn--pen' : 'bg-white text-pen hover:bg-paper'}`}>
+        <a href={`tel:${CONTACT.tel}`} aria-label={`Call us on ${CONTACT.phone}`} className={`btn hidden justify-self-end !min-h-12 !rounded-lg !px-5 text-[15px] lg:inline-flex ${solid ? 'btn--pen' : 'bg-white text-pen hover:bg-paper'}`}>
           <Icon name="phone" className="size-5" />Call us
         </a>
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}
+          className={`grid size-12 place-items-center justify-self-end rounded-lg transition-colors lg:hidden ${light ? 'bg-ink/5 text-pen' : 'bg-[#050b1c]/60 text-white ring-1 ring-white/15 backdrop-blur-md'}`}>
+          <Icon name={open ? 'close' : 'menu'} className="size-6" />
+        </button>
       </div>
+      {open && (
+        <nav id="mobile-menu" aria-label="Main" className="menu-in border-t border-ink/10 px-4 pb-6 pt-2 lg:hidden">
+          {NAV.map(n => (
+            <a key={n.href} href={n.href} onClick={() => setOpen(false)}
+              className="flex min-h-14 items-center justify-between border-b border-ink/10 text-2xl font-black italic text-ink [font-stretch:85%]">
+              {n.label}<Icon name="arrow" className="size-5 text-pen" />
+            </a>
+          ))}
+        </nav>
+      )}
     </header>
   )
 }
@@ -44,14 +66,20 @@ export function Header() {
 function HeroPumps() {
   const root = useRef(null)
   const [tag, setTag] = useState(null)
+  const [rows, setRows] = useState(() => (window.matchMedia('(orientation: portrait)').matches ? 2 : 1))
   useEffect(() => {
-    const hero = root.current.closest('section'), strips = root.current.firstElementChild
+    const m = window.matchMedia('(orientation: portrait)'), f = () => setRows(m.matches ? 2 : 1)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  useEffect(() => {
+    const hero = root.current.closest('section')
     let lit = null, frame = 0, px = 0, py = 0
     const light = fig => {
       if (fig === lit) return
       lit?.classList.remove('is-lit')
       lit = fig
-      strips.getAnimations().forEach(a => (fig ? a.pause() : a.play()))
+      root.current?.querySelectorAll('.hero-strips').forEach(el => el.getAnimations().forEach(a => (fig ? a.pause() : a.play())))
       if (!fig) return setTag(null)
       fig.classList.add('is-lit')
       const r = fig.getBoundingClientRect(), h = hero.getBoundingClientRect()
@@ -96,15 +124,20 @@ function HeroPumps() {
     <div key={k} className="relative h-full shrink-0" style={{ width: `${HERO_PUMPS.width}cqh` }}>
       {HERO_PUMPS.items.map((p, i) => (
         <figure key={i} data-i={i} className="hp absolute m-0" style={{ left: `${p.x}cqh`, top: `${p.y}cqh`, height: `${p.h}cqh`, width: `${p.h * p.a}cqh` }}>
-          <img src={`/assets/hero-pumps/${p.img}.webp`} alt="" draggable="false" className="block h-full w-full" style={{ rotate: `${p.r}deg` }} />
+          <img src={`/assets/hero-pumps/${p.img}.webp`} alt="" draggable="false" className="pointer-events-none block h-full w-full select-none" style={{ rotate: `${p.r}deg` }} />
         </figure>
       ))}
     </div>
   )
+  // portrait screens: two rows of half-height pumps (smaller, tighter); the second row starts half a strip along
   return (
     <>
-      <div ref={root} aria-hidden="true" className="hero-pumps absolute inset-0 -z-20">
-        <div className="hero-strips flex h-full w-max">{[0, 1, 2].map(strip)}</div>
+      <div ref={root} aria-hidden="true" onContextMenu={e => e.preventDefault()} className="hero-pumps absolute inset-0 -z-20 flex flex-col">
+        {Array.from({ length: rows }, (_, r) => (
+          <div key={r} className="hero-row relative min-h-0 flex-1">
+            <div className="hero-strips flex h-full w-max" style={r ? { animationDelay: '-45s' } : undefined}>{[0, 1, 2].map(strip)}</div>
+          </div>
+        ))}
       </div>
       {tag && (
         <p aria-hidden="true" className={`hp-tag pointer-events-none absolute z-20 ${tag.place === 'up' ? 'hp-tag--up' : tag.place === 'mid' ? 'hp-tag--mid' : ''}`} style={{ left: tag.x, top: tag.y }}>
@@ -136,7 +169,7 @@ export function Hero() {
 
 // Personas as a card carousel: one tall blue card per buyer — who it is for first (big), then what they want and what we give.
 // Desktop: the section pins and the row slides sideways as you scroll, each card drifting at its own height.
-// Touch / small screens / reduced motion: a swipeable row that settles card by card.
+// Every screen slides on scroll (phones with a smaller stagger); reduced motion gets a swipeable row instead.
 const PERSONA_DRIFT = [[30, -30], [-16, 34], [34, -12], [0, 36]]       // y from → to, px, per card
 
 export function Personas() {
@@ -144,30 +177,31 @@ export function Personas() {
   const track = useRef(null)
   useLayoutEffect(() => {
     const mm = gsap.matchMedia()
-    mm.add('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)', () => {
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const k = window.innerWidth < 640 ? 0.3 : 1                        // phones: gentler drift
       const dist = () => Math.max(0, track.current.scrollWidth - window.innerWidth)
       const range = { trigger: section.current, start: 'top top', end: () => `+=${dist() + window.innerHeight * 0.35}`, scrub: 0.6, invalidateOnRefresh: true }
       gsap.to(track.current, { x: () => -dist(), ease: 'none', scrollTrigger: { ...range, pin: true, anticipatePin: 1 } })
       track.current.querySelectorAll('[data-card]').forEach((c, i) => {
         const [from, to] = PERSONA_DRIFT[i % PERSONA_DRIFT.length]
-        gsap.fromTo(c, { y: from }, { y: to, ease: 'none', scrollTrigger: range })
+        gsap.fromTo(c, { y: from * k }, { y: to * k, ease: 'none', scrollTrigger: range })
       })
     })
     return () => mm.revert()
   }, [])
 
   return (
-    <section ref={section} id="for-you" aria-labelledby="persona-h" className="persona-deck relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#050b1c] pb-12 pt-[108px] text-white">
+    <section ref={section} id="for-you" aria-labelledby="persona-h" className="persona-deck relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#050b1c] pb-12 pt-[86px] text-white sm:pt-[108px]">
       <div className="px-4 sm:px-7 lg:px-[8vw]">
-        <h2 id="persona-h" className="text-4xl font-black italic leading-none [font-stretch:85%] sm:text-5xl">What you want. <span className="text-[#b9c6f5]">What we give.</span></h2>
-        <p className="mt-3 text-white/70">Find the card that sounds like you.</p>
+        <h2 id="persona-h" className="text-3xl font-black italic leading-none [font-stretch:85%] sm:text-5xl">What you want. <span className="text-[#b9c6f5]">What we give.</span></h2>
+        <p className="mt-3 hidden text-white/70 sm:block">Find the card that sounds like you.</p>
       </div>
-      <ul ref={track} aria-label="Who we work for" className="persona-track mt-10 flex w-max items-start gap-6 px-4 sm:px-7 lg:gap-14 lg:px-[8vw]">
+      <ul ref={track} aria-label="Who we work for" className="persona-track mt-5 flex w-max items-start gap-6 px-4 sm:mt-10 sm:px-7 lg:gap-14 lg:px-[8vw]">
         {PERSONAS.map((p, i) => {
           const go = p.cta === 'catalogue' ? { href: HERO.catalogue, download: true, label: 'Download catalogue' } : { href: '#finder', label: 'Find your pump' }
           return (
-            <li key={p.id} data-card className="persona-card relative flex shrink-0 flex-col rounded-[6px] bg-pen p-6 shadow-[0_40px_80px_-40px_rgba(0,0,0,.8)] ring-1 ring-white/10 sm:p-7"
-              style={{ marginTop: `${[0, 52, 18, 70][i % 4]}px` }}>
+            <li key={p.id} data-card className="persona-card relative flex shrink-0 flex-col rounded-[6px] bg-pen p-5 shadow-[0_40px_80px_-40px_rgba(0,0,0,.8)] ring-1 ring-white/10 sm:p-7"
+              style={{ '--stagger': `${[0, 52, 18, 70][i % 4]}px` }}>
               <div className="flex items-start justify-between gap-4">
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.22em] text-white/60">For the</span>
                 <a href={go.href} download={go.download || undefined} aria-label={`${go.label} (${p.label})`}
@@ -176,11 +210,11 @@ export function Personas() {
                 </a>
               </div>
               <div className="mt-2 flex flex-1 flex-col">
-                <span className="grid size-16 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15"><Icon name={p.icon} className="size-8 text-[#b9c6f5]" /></span>
-                <h3 className="mt-5 text-[clamp(2.6rem,3.6vw,3.6rem)] font-black italic leading-[.95] tracking-[-0.01em] [font-stretch:85%]">{p.label}</h3>
+                <span className="grid size-12 place-items-center rounded-2xl bg-white/10 ring-1 ring-white/15 sm:size-16"><Icon name={p.icon} className="size-6 text-[#b9c6f5] sm:size-8" /></span>
+                <h3 className="mt-3 text-[2.2rem] font-black sm:mt-5 sm:text-[clamp(2.6rem,3.6vw,3.6rem)] italic leading-[.95] tracking-[-0.01em] [font-stretch:85%]">{p.label}</h3>
               </div>
-              <p className="text-[clamp(1.15rem,1.4vw,1.4rem)] font-semibold leading-snug text-white/95">“{p.want}”</p>
-              <ul className="mt-4 space-y-1.5 text-[15px] leading-snug text-white/85">
+              <p className="text-[17px] font-semibold leading-snug text-white/95 sm:text-[clamp(1.15rem,1.4vw,1.4rem)]">“{p.want}”</p>
+              <ul className="mt-3 space-y-1.5 text-[14px] leading-snug text-white/85 sm:mt-4 sm:text-[15px]">
                 {p.give.map(g => <li key={g} className="flex gap-2"><Icon name="check" className="mt-0.5 size-4 shrink-0 text-[#b9c6f5]" />{g}</li>)}
               </ul>
             </li>
