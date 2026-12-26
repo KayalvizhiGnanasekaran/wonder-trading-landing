@@ -377,12 +377,27 @@ function FinderCard() {
   )
 }
 
-// 16000 -> "16,000"; padded with leading zeros to `digits` so the width never changes while counting
+// 16000 -> "16,000"; padded with leading zeros to `digits`
 const fmtCount = (n, digits) => String(Math.round(n)).padStart(digits, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 
-// Rolls 00,000 -> target once the number is on screen. Tabular figures keep every frame the same width at every breakpoint.
+// Odometer positions for value x: one float per digit (ones first), each in [0, 10].
+// A column only turns while the column to its right rolls 9 -> 0, like a mechanical counter, so digits always move upward.
+function odometer(x, digits) {
+  const out = []
+  for (let k = 0; k < digits; k++) {
+    if (k === 0) { out.push(x % 10); continue }
+    const carry = Math.max(0, out[k - 1] - 9)
+    out.push(Math.floor(x / 10 ** k) % 10 + carry)
+  }
+  return out.reverse()
+}
+
+const STRIP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0]   // trailing 0 makes the 9 -> 0 roll seamless
+
+// Rolls 00,000 -> target once the number is on screen; each new digit glides up from below and pushes the old one out.
+// An invisible copy of the final figure fixes width and baseline, so nothing reflows at any breakpoint.
 // Screen readers and reduced-motion users get the final figure.
-function CountUp({ to, digits = String(to).length, suffix = '', duration = 2200 }) {
+function CountUp({ to, digits = String(to).length, suffix = '', duration = 2400 }) {
   const ref = useRef(null)
   const [n, setN] = useState(0)
   useEffect(() => {
@@ -396,7 +411,7 @@ function CountUp({ to, digits = String(to).length, suffix = '', duration = 2200 
       const t0 = performance.now()
       const tick = (t) => {
         const p = Math.min(1, (t - t0) / duration)
-        setN(to * (1 - Math.pow(1 - p, 3)))   // ease-out: fast roll, gentle landing
+        setN(to * (1 - Math.pow(1 - p, 4)))   // ease-out: quick spin, digits land slowly
         if (p < 1) raf = requestAnimationFrame(tick)
       }
       raf = requestAnimationFrame(tick)
@@ -404,10 +419,30 @@ function CountUp({ to, digits = String(to).length, suffix = '', duration = 2200 
     io.observe(el)
     return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [to, duration])
+
+  const cols = odometer(n, digits)
+  const final = fmtCount(to, digits)
+  let d = 0
   return (
     <span ref={ref} className="whitespace-nowrap">
-      <span aria-hidden="true" className="tabular-nums">{fmtCount(n, digits)}</span>
-      <span className="sr-only">{fmtCount(to, 0)}</span>{suffix}
+      <span className="relative inline-block text-[20px] leading-[1.25] tabular-nums">
+        <span className="invisible">{final}{suffix.startsWith('+') ? '+' : ''}</span>
+        <span aria-hidden="true" className="absolute inset-0 flex">
+          {[...final].map((ch, i) => {
+            if (ch === ',') return <span key={i}>,</span>
+            const v = cols[d++]
+            return (
+              <span key={i} className="relative h-[1.25em] w-[1ch] overflow-hidden">
+                <span className="absolute left-0 top-0 flex flex-col will-change-transform" style={{ transform: `translateY(${-v * 1.25}em)` }}>
+                  {STRIP.map((x, j) => <span key={j} className="block h-[1.25em]">{x}</span>)}
+                </span>
+              </span>
+            )
+          })}
+          {suffix.startsWith('+') && <span>+</span>}
+        </span>
+      </span>
+      <span className="sr-only">{fmtCount(to, 0)}+</span>{suffix.startsWith('+') ? suffix.slice(1) : suffix}
     </span>
   )
 }
