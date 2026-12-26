@@ -86,7 +86,7 @@ export const PERSONAS = [
     want: 'The same tested quality on every site, with a bill and warranty.',
     give: ['Every pump tested before it leaves the shop', '1 + 1 warranty on bill purchase', 'Pumps and accessories from one shop'] },
   { id: 'dealer', label: 'Dealer', icon: 'store', cta: 'catalogue',
-    want: 'Factory-direct dealer price and stock that does not come back.',
+    want: 'Factory-direct dealer price.',
     give: ['Supplied direct from the factory in Coimbatore', '100% tested dispatch, so fewer returns', 'Delivered to your nearest transport hub'] },
 ]
 
