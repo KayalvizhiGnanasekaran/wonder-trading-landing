@@ -377,6 +377,41 @@ function FinderCard() {
   )
 }
 
+// 16000 -> "16,000"; padded with leading zeros to `digits` so the width never changes while counting
+const fmtCount = (n, digits) => String(Math.round(n)).padStart(digits, '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+
+// Rolls 00,000 -> target once the number is on screen. Tabular figures keep every frame the same width at every breakpoint.
+// Screen readers and reduced-motion users get the final figure.
+function CountUp({ to, digits = String(to).length, suffix = '', duration = 2200 }) {
+  const ref = useRef(null)
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return }
+    let raf = 0
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return
+      io.disconnect()
+      const t0 = performance.now()
+      const tick = (t) => {
+        const p = Math.min(1, (t - t0) / duration)
+        setN(to * (1 - Math.pow(1 - p, 3)))   // ease-out: fast roll, gentle landing
+        if (p < 1) raf = requestAnimationFrame(tick)
+      }
+      raf = requestAnimationFrame(tick)
+    }, { threshold: 0.6 })
+    io.observe(el)
+    return () => { io.disconnect(); cancelAnimationFrame(raf) }
+  }, [to, duration])
+  return (
+    <span ref={ref} className="whitespace-nowrap">
+      <span aria-hidden="true" className="tabular-nums">{fmtCount(n, digits)}</span>
+      <span className="sr-only">{fmtCount(to, 0)}</span>{suffix}
+    </span>
+  )
+}
+
 // Dealers & pumps sold: the network ring on white
 export function Network() {
   return (
@@ -384,7 +419,7 @@ export function Network() {
       <div className={wrap}>
         <Reveal className="text-center">
           <h2 id="network-h" className="text-4xl font-black italic leading-none [font-stretch:85%] sm:text-5xl">{DEALER_NET.title}</h2>
-          <p className="mt-4 text-lg"><strong className="font-extrabold">{DEALER_NET.sold}</strong> {DEALER_NET.soldText}</p>
+          <p className="mt-4 text-lg"><strong className="font-extrabold"><CountUp {...DEALER_NET.sold} /></strong> {DEALER_NET.soldText}</p>
         </Reveal>
         <Reveal className="mt-8"><DealerNetwork /></Reveal>
       </div>

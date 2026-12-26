@@ -114,7 +114,7 @@ export const DEALERS = {
 // Dealers & pumps sold section (after the persona bridge). Order = clockwise round the ring from the south-east.
 export const DEALER_NET = {
   title: 'Our dealer network',
-  sold: '16,000+ pumps',
+  sold: { to: 16000, digits: 5, suffix: '+ pumps' }, // counts up from 00,000 when the section scrolls into view
   soldText: 'supplied to Bangalore & Kerala since 2019.',
   hub: 'Trichy',
   states: [
