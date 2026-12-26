@@ -4,6 +4,7 @@ export const CONTACT = {
   name: 'Syed Riyaz',
   phone: '99407 15902',
   tel: '+919940715902',
+  whatsapp: 'https://wa.me/919940715902',
   address: ['Aranya Nagar, Olaiyur Main Road,', 'KK Nagar, Trichy – 620 021'],
   maps: 'https://www.google.com/maps/search/?api=1&query=Aranya+Nagar%2C+Olaiyur+Main+Road%2C+KK+Nagar%2C+Tiruchirappalli+620021',
 }

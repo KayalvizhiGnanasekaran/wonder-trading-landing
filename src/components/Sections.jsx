@@ -37,8 +37,8 @@ export function Header() {
             <a key={n.href} href={n.href} className={`rounded-md px-4 py-2.5 text-[15px] font-semibold transition-colors ${solid ? 'text-ink/80 hover:bg-white hover:text-pen' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}>{n.label}</a>
           ))}
         </nav>
-        <a href={`tel:${CONTACT.tel}`} aria-label={`Call us on ${CONTACT.phone}`} className={`btn hidden justify-self-end !min-h-12 !rounded-lg !px-5 text-[15px] lg:inline-flex ${solid ? 'btn--pen' : 'bg-white text-pen hover:bg-paper'}`}>
-          <Icon name="phone" className="size-5" />Call us
+        <a href={CONTACT.whatsapp} target="_blank" rel="noopener noreferrer" aria-label={`Chat on WhatsApp, ${CONTACT.phone} (opens in a new tab)`} className={`btn hidden justify-self-end !min-h-12 !rounded-lg !px-5 text-[15px] lg:inline-flex ${solid ? 'btn--pen' : 'bg-white text-pen hover:bg-paper'}`}>
+          <Icon name="whatsapp" className="size-5" />WhatsApp
         </a>
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}
           className={`grid size-12 place-items-center justify-self-end rounded-lg transition-colors lg:hidden ${light ? 'bg-ink/5 text-pen' : 'bg-[#050b1c]/60 text-white ring-1 ring-white/15 backdrop-blur-md'}`}>
