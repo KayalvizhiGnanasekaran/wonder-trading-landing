@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEALER_NET } from '../content.js'
 
-// Dealer network: Trichy shop at the hub, one dot per dealer on the ring, grouped into state arcs.
-// Drawn as pipework: a trunk pipe per state from the hub, a curved header pipe along the state's arc, and a branch pipe to every dealer.
-// Pipes are hollow (walls stroked, bores cut out with destination-out so joints merge), with water dashes flowing outward.
+// Dealer network as a pipe maze: a grid maze of pipes grown from the Trichy tank at the centre, one dealer on each chosen dead end.
+// Dead ends are grouped into the three state arcs (Tamil Nadu, Kerala, Karnataka) by angle from Trichy.
+// Pipes are hollow: walls stroked, bores cut out with destination-out so bends and tees merge. Water dashes flow only through pipes that reach a dealer.
 // Everything takes the section's text colour. Angles in degrees, canvas convention: 0 = east, 90 = south.
 const GAP = 6
 const START = 62                                   // Tamil Nadu arc starts south-east, then clockwise: Kerala (west), Karnataka (north)
@@ -25,21 +25,54 @@ const TOTAL = DEALER_NET.states.reduce((n, s) => n + s.count, 0)
 
 const rand = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647   // stable layout across renders
 
-function build(arcs) {
-  const r = rand(7)
-  const dots = []
-  arcs.forEach((s, si) => {
-    for (let i = 0; i < s.count; i++) {
-      const ang = (s.from + (s.to - s.from) * (i + 0.5) / s.count) * Math.PI / 180
-      dots.push({ ang, s: si, size: 1.1 + r() * 0.9 })
+
+// Grid maze (randomised Prim's spanning tree) inside a disk, grown from the centre cell.
+// Dealers sit on dead ends: per state arc, `count` dead ends spread evenly by angle, preferring the outer ring.
+function maze(arcs, n = 25, start = 62) {
+  const ci = (n - 1) / 2, lim = n / 2 - 0.5
+  const inside = (i, j) => Math.hypot(i - ci, j - ci) <= lim
+  const id = (i, j) => j * n + i
+  for (let seed = 3; seed < 400; seed++) {
+    const r = rand(seed)
+    const parent = new Map(), depth = new Map(), kids = new Map()
+    const root = id(ci, ci)
+    parent.set(root, -1); depth.set(root, 0); kids.set(root, [])
+    const front = new Set()
+    const nb = c => { const i = c % n, j = (c - i) / n; return [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n && inside(a, b)).map(([a, b]) => id(a, b)) }
+    nb(root).forEach(c => front.add(c))
+    while (front.size) {
+      const arr = [...front], c = arr[Math.floor(r() * arr.length)]
+      front.delete(c)
+      const vis = nb(c).filter(x => parent.has(x)), p = vis[Math.floor(r() * vis.length)]
+      parent.set(c, p); depth.set(c, depth.get(p) + 1); kids.set(c, []); kids.get(p).push(c)
+      nb(c).forEach(x => { if (!parent.has(x)) front.add(x) })
     }
-  })
-  return { dots }
+    const xy = c => { const i = c % n; return [i - ci, (c - i) / n - ci] }   // grid units from centre
+    const angOf = c => { const [x, y] = xy(c); let a = Math.atan2(y, x) * 180 / Math.PI; while (a < start) a += 360; while (a >= start + 360) a -= 360; return a }
+    const arcOf = a => { for (let k = 0; k < arcs.length; k++) if (a < arcs[k].to + (k < arcs.length - 1 ? (arcs[k + 1].from - arcs[k].to) / 2 : 360)) return k; return 0 }
+    const leaves = [...kids].filter(([c, k]) => c !== root && !k.length).map(([c]) => c)
+    const dealer = new Map()
+    let ok = true
+    arcs.forEach((s, k) => {
+      const mine = leaves.filter(c => arcOf(angOf(c)) === k)
+      const outer = mine.filter(c => Math.hypot(...xy(c)) > lim * 0.5)
+      const pool = (outer.length >= s.count ? outer : mine).sort((a, b) => angOf(a) - angOf(b))
+      if (pool.length < s.count) { ok = false; return }
+      for (let q = 0; q < s.count; q++) dealer.set(pool[Math.floor((q + 0.5) * pool.length / s.count)], k)
+    })
+    if (!ok) continue
+    // which states each pipe feeds: bit per state, from its subtree
+    const mask = new Map(), order = [...depth].sort((a, b) => b[1] - a[1]).map(([c]) => c)
+    for (const c of order) { let m = dealer.has(c) ? 1 << dealer.get(c) : 0; for (const k of kids.get(c)) m |= mask.get(k); mask.set(c, m) }
+    const edges = [...parent].filter(([c]) => c !== root).map(([c, p]) => ({ a: xy(p), b: xy(c), d: depth.get(c), m: mask.get(c) }))
+    const dots = [...dealer].map(([c, k]) => ({ p: xy(c), s: k, d: depth.get(c) }))
+    return { seed, n, edges, dots, maxD: Math.max(...depth.values()), cum: null }
+  }
+  throw new Error('maze: no seed fits the dealer counts')
 }
 
-const rad = d => d * Math.PI / 180
+const MAZE = maze(ARCS, 25, START)
 const clamp01 = v => Math.max(0, Math.min(1, v))
-const ease = v => 1 - (1 - v) ** 3
 
 export function DealerNetwork() {
   const wrap = useRef(null)
@@ -52,7 +85,6 @@ export function DealerNetwork() {
   useEffect(() => {
     const el = wrap.current, cv = canvas.current, ctx = cv.getContext('2d')
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const net = build(ARCS)
     let w = 0, dpr = 1, raf = 0, visible = false, born = 0, t0 = performance.now()
 
     const size = () => {
@@ -69,62 +101,62 @@ export function DealerNetwork() {
 
     const draw = now => {
       const t = still ? 0 : (now - t0) / 1000
-      const grow = still ? 1 : clamp01(born ? (now - born) / 1900 : 0)
-      const g1 = ease(clamp01(grow / 0.38))              // trunks run out from the hub
-      const g2 = ease(clamp01((grow - 0.3) / 0.38))      // headers open along each state's arc
-      const g3 = ease(clamp01((grow - 0.6) / 0.4))       // branches reach the dealers
-      const c = w / 2, R = w * 0.37, Rm = R * 0.6, act = activeRef.current
-      const trunk = Math.max(7, w * 0.024), head = Math.max(5.5, w * 0.018), feed = Math.min(3.2, Math.max(2.2, w * 0.0064))
-      const hubR = Math.max(9, w * 0.03)
-      const wall = i => act === null ? 0.62 : act === i ? 0.95 : 0.14
-      const pt = (ang, r) => [c + Math.cos(ang) * r, c + Math.sin(ang) * r]
+      const grow = still ? 1 : clamp01(born ? (now - born) / 2400 : 0)
+      const front = (1 - (1 - grow) ** 2) * (MAZE.maxD + 1)   // how many pipe lengths the water has reached
+      const c = w / 2, R = w * 0.37, u = (2 * R) / MAZE.n, act = activeRef.current
+      const pipe = u * 0.44, bore = pipe * 0.5
+      const X = p => c + p[0] * u, Y = p => c + p[1] * u
+      const lit = m => act === null ? m !== 0 : (m >> act) & 1
+      const seg = (e, f) => [X(e.a), Y(e.a), X(e.a) + (X(e.b) - X(e.a)) * f, Y(e.a) + (Y(e.b) - Y(e.a)) * f]
 
-      // one path per pipe, reused for wall, bore and water
-      const pipes = []
-      ARCS.forEach((a, i) => {
-        const mid = rad(a.mid), half = (rad(a.to) - rad(a.from)) / 2 - rad(0.4)
-        if (g1 > 0) pipes.push({ s: i, w: trunk, cap: 'butt', path: p => { p.moveTo(...pt(mid, hubR * 0.6)); p.lineTo(...pt(mid, hubR * 0.6 + (Rm - hubR * 0.6) * g1)) } })
-        if (g2 > 0) {
-          pipes.push({ s: i, w: head, cap: 'round', path: p => p.arc(c, c, Rm, mid, mid + half * g2) })
-          pipes.push({ s: i, w: head, cap: 'round', path: p => p.arc(c, c, Rm, mid, mid - half * g2, true) })
-        }
-      })
-      if (g3 > 0) for (const d of net.dots)
-        pipes.push({ s: d.s, w: feed, cap: 'round', path: p => { p.moveTo(...pt(d.ang, Rm)); p.lineTo(...pt(d.ang, Rm + (R - 1.5 - Rm) * g3)) } })
+      const wet = new Path2D(), dry = new Path2D(), all = new Path2D(), flow = []
+      for (const e of MAZE.edges) {
+        const f = clamp01(front - (e.d - 1))
+        if (f <= 0) continue
+        const [x0, y0, x1, y1] = seg(e, f)
+        const target = lit(e.m) ? wet : dry
+        target.moveTo(x0, y0); target.lineTo(x1, y1)
+        all.moveTo(x0, y0); all.lineTo(x1, y1)
+        if (e.m && (act === null || lit(e.m))) flow.push([x0, y0, x1, y1, (e.d - 1) * u])
+      }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, w)
-      ctx.lineJoin = 'round'
-      const stroke = (pp, width, style) => { ctx.lineWidth = width; ctx.lineCap = pp.cap; ctx.strokeStyle = style; ctx.beginPath(); pp.path(ctx); ctx.stroke() }
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'
 
-      // 1. pipe walls (and the hub, a round tank)
+      // 1. walls: pipes that carry water to dealers (or to the hovered state) darker, the rest light
       ctx.globalCompositeOperation = 'source-over'
-      for (const pp of pipes) stroke(pp, pp.w, `rgba(${rgb},${wall(pp.s) * (pp.w === feed ? 0.8 : 1)})`)   // branches a shade lighter than trunks and headers
-      ctx.fillStyle = `rgba(${rgb},${0.9 * Math.max(g1, 0.001)})`
-      ctx.beginPath(); ctx.arc(c, c, hubR, 0, Math.PI * 2); ctx.fill()
+      ctx.lineWidth = pipe
+      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.28 : 0.12})`; ctx.stroke(dry)
+      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.7 : 0.95})`; ctx.stroke(wet)
+      const tank = u * 0.95
+      ctx.fillStyle = `rgba(${rgb},0.9)`; ctx.beginPath(); ctx.arc(c, c, tank, 0, Math.PI * 2); ctx.fill()
 
-      // 2. bores: cut the inside out so every joint opens into the next pipe
+      // 2. bores
       ctx.globalCompositeOperation = 'destination-out'
-      for (const pp of pipes) stroke(pp, pp.w * 0.5, '#000')
-      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(c, c, hubR * 0.62, 0, Math.PI * 2); ctx.fill()
+      ctx.lineWidth = bore; ctx.strokeStyle = '#000'; ctx.stroke(all)
+      ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(c, c, tank * 0.6, 0, Math.PI * 2); ctx.fill()
 
-      // 3. water flowing outward through the bores
+      // 3. water, dashes phased by distance from Trichy so they run continuously through bends
       ctx.globalCompositeOperation = 'source-over'
-      ctx.fillStyle = `rgba(${rgb},${0.55 * g1})`; ctx.beginPath(); ctx.arc(c, c, hubR * 0.32, 0, Math.PI * 2); ctx.fill()
-      for (const pp of pipes) {
-        const bore = pp.w * 0.5, dash = Math.max(2, bore * 1.6), gap = Math.max(3, bore * 2.2)
-        ctx.setLineDash([dash, gap])
-        ctx.lineDashOffset = -(t * (pp.w === feed ? 14 : 22)) % (dash + gap)
-        stroke({ ...pp, cap: 'butt' }, Math.max(0.9, bore * 0.55), `rgba(${rgb},${act === null || act === pp.s ? 0.75 : 0.15})`)
+      ctx.fillStyle = `rgba(${rgb},0.6)`; ctx.beginPath(); ctx.arc(c, c, tank * 0.32, 0, Math.PI * 2); ctx.fill()
+      const dash = Math.max(1.6, u * 0.32), gap = Math.max(2.4, u * 0.42), period = dash + gap
+      ctx.setLineDash([dash, gap]); ctx.lineCap = 'butt'
+      ctx.lineWidth = Math.max(0.9, bore * 0.6); ctx.strokeStyle = `rgba(${rgb},0.8)`
+      for (const [x0, y0, x1, y1, from] of flow) {
+        ctx.lineDashOffset = (from - t * u * 1.6) % period
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
       }
       ctx.setLineDash([])
 
-      // 4. dealers at the pipe ends
-      for (const d of net.dots) {
+      // 4. dealers on their dead ends, popping in as the water arrives
+      for (const d of MAZE.dots) {
+        const k = clamp01((front - d.d) * 1.5)
+        if (k <= 0) continue
         const on = act === null || act === d.s
-        ctx.fillStyle = `rgba(${rgb},${(on ? 0.95 : 0.3) * g3})`
+        ctx.fillStyle = `rgba(${rgb},${on ? 0.95 : 0.25})`
         ctx.beginPath()
-        ctx.arc(...pt(d.ang, R), (d.size + feed * 0.35) * (on && act !== null ? 1.3 : 1), 0, Math.PI * 2)
+        ctx.arc(X(d.p), Y(d.p), pipe * 0.62 * k * (on && act !== null ? 1.25 : 1), 0, Math.PI * 2)
         ctx.fill()
       }
     }
