@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { CONTACT, NAV, HERO, HERO_PUMPS, PUMP_USES, DEALER_NET, PRODUCTS, ACCESSORIES, DEALERS, FINDER, HELP, PERSONAS } from '../content.js'
+import { CONTACT, NAV, HERO, HERO_PUMPS, PUMP_USES, DEALER_NET, PRODUCTS, ACCESSORIES, FINDER, HELP, PERSONAS } from '../content.js'
 import { RangeLineup } from './PumpRange.jsx'
 import { BorewellArt } from './Pump.jsx'
 import { DealerNetwork } from './DealerNetwork.jsx'
@@ -484,22 +484,6 @@ export function Help() {
             </Reveal>
           ))}
         </div>
-
-        <Reveal id="dealers" className="mt-16 grid scroll-mt-24 items-center gap-8 rounded-[20px] bg-navy p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr]">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/70">Trade</p>
-            <h3 className="mt-2 text-[28px] font-black italic leading-none [font-stretch:85%] sm:text-4xl">{DEALERS.title}</h3>
-            <p className="mt-4 max-w-md leading-relaxed text-white/85">{DEALERS.lead}</p>
-          </div>
-          <div>
-            <ul className="space-y-3">
-              {DEALERS.points.map(p => (
-                <li key={p} className="flex gap-3 text-[17px]"><Icon name={p.includes('hub') ? 'truck' : 'check'} className="mt-0.5 size-6 shrink-0 text-white/80" />{p}</li>
-              ))}
-            </ul>
-            <a href={`tel:${CONTACT.tel}`} className="btn mt-7 w-full bg-white text-pen hover:bg-paper sm:w-auto"><Icon name="phone" className="size-5" />Dealer enquiry · {CONTACT.phone}</a>
-          </div>
-        </Reveal>
       </div>
     </section>
   )

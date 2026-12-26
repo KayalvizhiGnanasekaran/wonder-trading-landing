@@ -106,12 +106,6 @@ export const ACCESSORIES = [
   { img: 'control-panel', name: 'Pump Control Panel' }, { img: 'borewell-fittings', name: 'Borewell Fittings' },
 ]
 
-export const DEALERS = {
-  title: 'For dealers',
-  lead: 'Stock tested pumps with steady supply from the factory, and support for your customers after the sale.',
-  points: ['Full range, economy and premium', 'Delivered to your nearest transport hub', 'Technical support for your customers by phone'],
-}
-
 // Dealers & pumps sold section (after the persona bridge). Order = clockwise round the ring from the south-east.
 export const DEALER_NET = {
   title: 'Our dealer network',
@@ -157,7 +151,7 @@ export const HELP = {
   lead: 'Buying one pump for your home, stocking pumps for your shop, or sorting out one you already have — call and we will guide you.',
   cards: [
     { icon: 'store', title: 'Ready to buy?', text: 'Visit the shop, choose economy or premium, and watch your pump tested before you take it home.', cta: 'Call to check stock', href: 'tel' },
-    { icon: 'truck', title: 'Are you a dealer?', text: 'Stock the full range with delivery to your nearest transport hub.', cta: 'Dealer details', href: '#dealers' },
+    { icon: 'truck', title: 'Are you a dealer?', text: 'Stock the full range with delivery to your nearest transport hub.', cta: 'Dealer enquiry', href: 'tel' },
     { icon: 'wrench', title: 'Need technical help?', text: 'Our team guides your plumber and electrician by phone, and helps with warranty on billed pumps.', cta: 'Call for support', href: 'tel' },
   ],
 }
