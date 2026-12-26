@@ -291,6 +291,10 @@ export function Visit() {
 
 // Full-screen footer: the range stands on one ground line; the scroll-assembled borewell lands in the middle (Pump.jsx)
 export function Footer() {
+  // "…KK Nagar, Trichy – 620 021": city and pincode stay together on their own line below lg
+  const full = CONTACT.address.join(' ')
+  const cut = full.lastIndexOf(',')
+  const footStreet = full.slice(0, cut), footCity = full.slice(cut + 1).trim()
   return (
     <footer className="relative flex min-h-[100svh] flex-col bg-navy text-white/80 [--pump:clamp(220px,34svh,300px)] [--range:calc(var(--pump)*0.72)] sm:[--pump:clamp(260px,46svh,440px)] lg:[--pump:clamp(300px,min(56svh,30vw),600px)] lg:[--range:var(--pump)]">
       <div className="flex flex-col items-center gap-6 px-4 pt-[116px] text-center sm:pt-[124px] sm:flex-row sm:items-start sm:justify-between sm:px-7 sm:text-left">
@@ -298,7 +302,7 @@ export function Footer() {
           <img src="/assets/logo/wt-white.svg" alt="Wonder Trading" className="mx-auto h-9 w-auto sm:mx-0" />
           <p className="mt-2 text-xs font-bold uppercase tracking-[0.28em] text-white/70">Authorised dealer of Vanora Pumps</p>
         </div>
-        <p className="text-sm leading-relaxed sm:text-right">{CONTACT.name} · <a href={`tel:${CONTACT.tel}`} className="font-bold text-white hover:underline">{CONTACT.phone}</a><br />{CONTACT.address.join(' ')}</p>
+        <p className="text-sm leading-relaxed sm:text-right">{CONTACT.name} · <a href={`tel:${CONTACT.tel}`} className="font-bold text-white hover:underline">{CONTACT.phone}</a><br />{footStreet},{' '}<br className="lg:hidden" /><span className="whitespace-nowrap">{footCity}</span></p>
       </div>
       <div className="flex flex-1 items-end justify-center overflow-x-clip px-4 pb-12 pt-10 sm:px-7">
         <RangeLineup slot={<div aria-hidden="true" className="relative h-(--pump) aspect-[120/562] shrink-0 text-white/85"><BorewellArt /></div>} />
