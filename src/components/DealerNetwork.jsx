@@ -64,14 +64,16 @@ function maze(arcs, n = 25, start = 62) {
     // which states each pipe feeds: bit per state, from its subtree
     const mask = new Map(), order = [...depth].sort((a, b) => b[1] - a[1]).map(([c]) => c)
     for (const c of order) { let m = dealer.has(c) ? 1 << dealer.get(c) : 0; for (const k of kids.get(c)) m |= mask.get(k); mask.set(c, m) }
-    const edges = [...parent].filter(([c]) => c !== root).map(([c, p]) => ({ a: xy(p), b: xy(c), d: depth.get(c), m: mask.get(c) }))
+    const edgeOf = new Map()
+    const edges = [...parent].filter(([c]) => c !== root).map(([c, p]) => { const e = { a: xy(p), b: xy(c), d: depth.get(c), m: mask.get(c), mx: 0 }; edgeOf.set(c, e); return e })
     const dots = [...dealer].map(([c, k]) => ({ p: xy(c), s: k, d: depth.get(c) }))
-    return { seed, n, edges, dots, maxD: Math.max(...depth.values()), cum: null }
+    return { seed, n, edges, dots, maxD: Math.max(...depth.values()), cells: [...parent.keys()].filter(c => c !== root).map(c => ({ c, p: xy(c), d: depth.get(c), dealer: dealer.has(c) })), parent, edgeOf }
   }
   throw new Error('maze: no seed fits the dealer counts')
 }
 
 const MAZE = maze(ARCS, 25, START)
+const RADIUS = 0.34                                 // maze radius as a share of the width; leaves room for the exit pipes
 const clamp01 = v => Math.max(0, Math.min(1, v))
 
 export function DealerNetwork() {
@@ -93,7 +95,38 @@ export function DealerNetwork() {
       w = el.clientWidth
       cv.width = cv.height = Math.round(w * dpr)
       cv.style.width = cv.style.height = `${w}px`
+      exits = routeExits()
       draw(performance.now())
+    }
+
+    // One pipe per state leaves the maze and points straight at that state's label:
+    // from the outermost cell of the column under (or over) the label, vertical, ending a few px short of it.
+    let exits = []
+    const routeExits = () => {
+      const c = w / 2, u = (2 * w * RADIUS) / MAZE.n, box = el.getBoundingClientRect()
+      MAZE.edges.forEach(e => { e.mx = 0 })
+      return [...el.querySelectorAll('button')].map((b, i) => {
+        const r = b.getBoundingClientRect()
+        const gx = (r.left + r.width / 2 - box.left - c) / u
+        const above = r.top + r.height / 2 - box.top < c
+        const ty = ((above ? r.bottom - box.top + 6 : r.top - box.top - 6) - c) / u
+        const cols = new Map()
+        for (const cell of MAZE.cells) {
+          const k = cell.p[0], cur = cols.get(k)
+          if (!cur || (above ? cell.p[1] < cur.p[1] : cell.p[1] > cur.p[1])) cols.set(k, cell)
+        }
+        const pick = [...cols.values()].filter(x => Math.abs(x.p[0] - gx) <= 2.5)
+          .sort((a, b) => (a.dealer - b.dealer) || Math.abs(a.p[0] - gx) - Math.abs(b.p[0] - gx))[0]
+        if (!pick || (above ? ty >= pick.p[1] : ty <= pick.p[1])) return null
+        for (let k = pick.c; MAZE.edgeOf.has(k); k = MAZE.parent.get(k)) MAZE.edgeOf.get(k).mx |= 1 << i   // water runs Trichy -> exit
+        // straight out of the maze; if the label sits off this column, two bends just short of it centre the outlet on the label
+        const [x0, y0] = pick.p, yj = ty + (above ? 0.9 : -0.9)
+        const lo = Math.min(x0, gx), hi = Math.max(x0, gx)
+        const clear = (above ? yj < y0 : yj > y0) && [...cols.values()].every(q => q.p[0] < lo - 0.5 || q.p[0] > hi + 0.5 || (above ? yj < q.p[1] - 0.7 : yj > q.p[1] + 0.7))
+        const pts = Math.abs(gx - x0) > 0.35 && clear ? [[x0, y0], [x0, yj], [gx, yj], [gx, ty]] : [[x0, y0], [x0, ty]]
+        const lens = pts.slice(1).map((q, j) => Math.hypot(q[0] - pts[j][0], q[1] - pts[j][1]))
+        return { s: i, d: pick.d, pts, lens, len: lens.reduce((a, b) => a + b, 0) }
+      }).filter(Boolean)
     }
 
     const ink = () => (getComputedStyle(el).color.match(/\d+/g) || [9, 36, 94]).slice(0, 3).join(',')
@@ -102,22 +135,40 @@ export function DealerNetwork() {
     const draw = now => {
       const t = still ? 0 : (now - t0) / 1000
       const grow = still ? 1 : clamp01(born ? (now - born) / 2400 : 0)
-      const front = (1 - (1 - grow) ** 2) * (MAZE.maxD + 1)   // how many pipe lengths the water has reached
-      const c = w / 2, R = w * 0.37, u = (2 * R) / MAZE.n, act = activeRef.current
+      const front = (1 - (1 - grow) ** 2) * (MAZE.maxD + 4)   // how many pipe lengths the water has reached (+3 so the exit pipes finish)
+      const c = w / 2, R = w * RADIUS, u = (2 * R) / MAZE.n, act = activeRef.current
       const pipe = u * 0.44, bore = pipe * 0.5
       const X = p => c + p[0] * u, Y = p => c + p[1] * u
       const lit = m => act === null ? m !== 0 : (m >> act) & 1
       const seg = (e, f) => [X(e.a), Y(e.a), X(e.a) + (X(e.b) - X(e.a)) * f, Y(e.a) + (Y(e.b) - Y(e.a)) * f]
 
-      const wet = new Path2D(), dry = new Path2D(), all = new Path2D(), flow = []
+      const wet = new Path2D(), dry = new Path2D(), all = new Path2D(), flange = new Path2D(), flangeDim = new Path2D(), flow = []
       for (const e of MAZE.edges) {
         const f = clamp01(front - (e.d - 1))
         if (f <= 0) continue
+        const m = e.m | e.mx
         const [x0, y0, x1, y1] = seg(e, f)
-        const target = lit(e.m) ? wet : dry
+        const target = lit(m) ? wet : dry
         target.moveTo(x0, y0); target.lineTo(x1, y1)
         all.moveTo(x0, y0); all.lineTo(x1, y1)
-        if (e.m && (act === null || lit(e.m))) flow.push([x0, y0, x1, y1, (e.d - 1) * u])
+        if (m && (act === null || lit(m))) flow.push([x0, y0, x1, y1, (e.d - 1) * u])
+      }
+      for (const x of exits) {
+        let left = clamp01((front - x.d) / Math.max(1, x.len / 3)) * x.len, run = x.d
+        if (left <= 0) continue
+        const m = 1 << x.s, on = lit(m), target = on ? wet : dry
+        for (let j = 0; j < x.lens.length && left > 0; j++) {
+          const f = Math.min(1, left / x.lens[j]), [x0, y0, x1, y1] = seg({ a: x.pts[j], b: x.pts[j + 1] }, f)
+          target.moveTo(x0, y0); target.lineTo(x1, y1)
+          all.moveTo(x0, y0); all.lineTo(x1, y1)
+          if (act === null || on) flow.push([x0, y0, x1, y1, run * u])
+          run += x.lens[j]; left -= x.lens[j]
+        }
+        if (left >= -1e-6) {                                  // fully grown: outlet collar facing the label
+          const [p0, p1] = x.pts.slice(-2), dir = Math.sign(p1[1] - p0[1]), lip = u * 0.4
+          const ring = on ? flange : flangeDim
+          ring.moveTo(X(p1), Y(p1) - dir * lip); ring.lineTo(X(p1), Y(p1))
+        }
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -127,14 +178,16 @@ export function DealerNetwork() {
       // 1. walls: pipes that carry water to dealers (or to the hovered state) darker, the rest light
       ctx.globalCompositeOperation = 'source-over'
       ctx.lineWidth = pipe
-      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.28 : 0.12})`; ctx.stroke(dry)
-      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.7 : 0.95})`; ctx.stroke(wet)
+      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.2 : 0.1})`; ctx.stroke(dry)
+      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.55 : 0.85})`; ctx.stroke(wet)
+      ctx.lineCap = 'butt'; ctx.lineWidth = pipe * 1.9; ctx.stroke(flange)                          // outlet collar at each exit
+      ctx.strokeStyle = `rgba(${rgb},${act === null ? 0.2 : 0.1})`; ctx.stroke(flangeDim); ctx.lineCap = 'round'
       const tank = u * 0.95
-      ctx.fillStyle = `rgba(${rgb},0.9)`; ctx.beginPath(); ctx.arc(c, c, tank, 0, Math.PI * 2); ctx.fill()
+      ctx.fillStyle = `rgba(${rgb},0.8)`; ctx.beginPath(); ctx.arc(c, c, tank, 0, Math.PI * 2); ctx.fill()
 
       // 2. bores
       ctx.globalCompositeOperation = 'destination-out'
-      ctx.lineWidth = bore; ctx.strokeStyle = '#000'; ctx.stroke(all)
+      ctx.lineWidth = bore; ctx.strokeStyle = '#000'; ctx.stroke(all); ctx.lineCap = 'butt'; ctx.stroke(flange); ctx.stroke(flangeDim); ctx.lineCap = 'round'
       ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(c, c, tank * 0.6, 0, Math.PI * 2); ctx.fill()
 
       // 3. water, dashes phased by distance from Trichy so they run continuously through bends
@@ -142,7 +195,7 @@ export function DealerNetwork() {
       ctx.fillStyle = `rgba(${rgb},0.6)`; ctx.beginPath(); ctx.arc(c, c, tank * 0.32, 0, Math.PI * 2); ctx.fill()
       const dash = Math.max(1.6, u * 0.32), gap = Math.max(2.4, u * 0.42), period = dash + gap
       ctx.setLineDash([dash, gap]); ctx.lineCap = 'butt'
-      ctx.lineWidth = Math.max(0.9, bore * 0.6); ctx.strokeStyle = `rgba(${rgb},0.8)`
+      ctx.lineWidth = Math.max(0.9, bore * 0.6); ctx.strokeStyle = `rgba(${rgb},0.6)`
       for (const [x0, y0, x1, y1, from] of flow) {
         ctx.lineDashOffset = (from - t * u * 1.6) % period
         ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke()
@@ -154,7 +207,7 @@ export function DealerNetwork() {
         const k = clamp01((front - d.d) * 1.5)
         if (k <= 0) continue
         const on = act === null || act === d.s
-        ctx.fillStyle = `rgba(${rgb},${on ? 0.95 : 0.25})`
+        ctx.fillStyle = `rgba(${rgb},${on ? 0.8 : 0.22})`
         ctx.beginPath()
         ctx.arc(X(d.p), Y(d.p), pipe * 0.62 * k * (on && act !== null ? 1.25 : 1), 0, Math.PI * 2)
         ctx.fill()
