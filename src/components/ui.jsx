@@ -50,11 +50,14 @@ export function Reveal({ as: Tag = 'div', className = '', children, ...rest }) {
 }
 
 // Section heading: pen-blue band label + display title
-export function SectionHead({ kicker, title, lead, center = false }) {
+// kickerBelow: the small uppercase label sits under the heading instead of above it
+export function SectionHead({ kicker, title, lead, center = false, kickerBelow = false }) {
+  const tag = kicker && <p className={`${kickerBelow ? 'mt-3' : 'mb-3'} text-sm font-bold uppercase tracking-[0.28em] text-pen`}>{kicker}</p>
   return (
     <Reveal className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
-      {kicker && <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-pen">{kicker}</p>}
+      {!kickerBelow && tag}
       <h2 className="h-display text-[34px]/[1.111] sm:text-5xl">{title}</h2>
+      {kickerBelow && tag}
       {lead && <p className="mt-4 text-lg leading-relaxed text-ink/80">{lead}</p>}
     </Reveal>
   )

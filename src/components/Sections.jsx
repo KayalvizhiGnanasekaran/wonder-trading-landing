@@ -229,7 +229,7 @@ export function Products() {
   return (
     <section id="products" className="wm screen">
       <div className={wrap}>
-        <SectionHead kicker="Products & accessories" title="Seven ranges. Two price levels each." lead="Every range comes in an economy and a premium model. Call us for today's price on any of them." />
+        <SectionHead kickerBelow kicker="Products & accessories" title="Seven ranges. Two price levels each." lead="Every range comes in an economy and a premium model. Call us for today's price on any of them." />
         <FinderCard />
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PRODUCTS.map(p => (
