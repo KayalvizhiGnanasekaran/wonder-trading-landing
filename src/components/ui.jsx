@@ -54,7 +54,7 @@ export function SectionHead({ kicker, title, lead, center = false }) {
   return (
     <Reveal className={`max-w-3xl ${center ? 'mx-auto text-center' : ''}`}>
       {kicker && <p className="mb-3 text-sm font-bold uppercase tracking-[0.28em] text-pen">{kicker}</p>}
-      <h2 className="h-display text-4xl sm:text-5xl">{title}</h2>
+      <h2 className="h-display text-[34px]/[1.111] sm:text-5xl">{title}</h2>
       {lead && <p className="mt-4 text-lg leading-relaxed text-ink/80">{lead}</p>}
     </Reveal>
   )

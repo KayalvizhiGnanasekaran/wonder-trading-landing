@@ -155,7 +155,7 @@ export function Hero() {
       <HeroPumps />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_50%_45%,rgba(16,40,112,.55),transparent_70%)]" />
       <div className="pointer-events-none flex w-full flex-1 flex-col items-center justify-center px-4 pb-16 pt-[108px] text-center sm:px-7">
-        <h1 className="text-[clamp(2.7rem,6vw,5.6rem)] font-extrabold italic leading-[.98] tracking-[-0.015em] [font-stretch:85%]">
+        <h1 className="text-[calc(2.7rem-2px)] sm:text-[clamp(2.7rem,6vw,5.6rem)] font-extrabold italic leading-[.98] tracking-[-0.015em] [font-stretch:85%]">
           {HERO.title.map((l, i) => <span key={i} className={`block ${i > 0 ? 'text-[#b9c6f5]' : ''}`}>{l}</span>)}
         </h1>
         <div className="mt-10 flex flex-wrap justify-center gap-3 *:pointer-events-auto">
@@ -193,7 +193,7 @@ export function Personas() {
   return (
     <section ref={section} id="for-you" aria-labelledby="persona-h" className="persona-deck relative flex min-h-[100svh] flex-col justify-center overflow-hidden bg-[#050b1c] pb-12 pt-[86px] text-white sm:pt-[108px]">
       <div className="px-4 sm:px-7 lg:px-[8vw]">
-        <h2 id="persona-h" className="text-3xl font-black italic leading-none [font-stretch:85%] sm:text-5xl">What you want. <span className="text-[#b9c6f5]">What we give.</span></h2>
+        <h2 id="persona-h" className="text-[28px] font-black italic leading-none [font-stretch:85%] sm:text-5xl">What you want. <span className="text-[#b9c6f5]">What we give.</span></h2>
         <p className="mt-3 hidden text-white/70 sm:block">Find the card that sounds like you.</p>
       </div>
       <ul ref={track} aria-label="Who we work for" className="persona-track mt-5 flex w-max items-start gap-6 px-4 sm:mt-10 sm:px-7 lg:gap-14 lg:px-[8vw]">
@@ -252,7 +252,7 @@ export function Products() {
         </div>
 
         <Reveal id="accessories" className="mt-16 scroll-mt-24">
-          <h3 className="h-display text-3xl sm:text-4xl">Accessories</h3>
+          <h3 className="h-display text-[28px]/[1.2] sm:text-4xl">Accessories</h3>
           <p className="mt-2 text-ink/75">Everything to install it.</p>
         </Reveal>
         <Reveal as="ul" className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-7">
@@ -348,7 +348,7 @@ function FinderCard() {
   return (
     <Reveal id="finder" aria-labelledby="finder-h" className="mt-12 scroll-mt-24 rounded-[20px] bg-navy p-6 text-white shadow-[0_30px_60px_-30px_rgba(9,36,94,.7)] sm:p-10">
       <div className="max-w-2xl">
-        <h3 id="finder-h" className="text-3xl font-black italic leading-none [font-stretch:85%] sm:text-4xl">{FINDER.title}</h3>
+        <h3 id="finder-h" className="text-[28px] font-black italic leading-none [font-stretch:85%] sm:text-4xl">{FINDER.title}</h3>
         <p className="mt-3 text-white/80">{FINDER.lead}</p>
       </div>
       <div className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -457,7 +457,7 @@ export function Network() {
     <section id="network" aria-labelledby="network-h" className="bg-white text-navy screen">
       <div className={wrap}>
         <Reveal className="text-center">
-          <h2 id="network-h" className="text-4xl font-black italic leading-none [font-stretch:85%] sm:text-5xl">{DEALER_NET.title}</h2>
+          <h2 id="network-h" className="text-[34px] font-black italic leading-none [font-stretch:85%] sm:text-5xl">{DEALER_NET.title}</h2>
           <p className="mt-4 text-lg"><strong className="font-extrabold"><CountUp {...DEALER_NET.sold} /></strong> {DEALER_NET.soldText}</p>
         </Reveal>
         <Reveal className="mt-8"><DealerNetwork /></Reveal>
@@ -471,7 +471,7 @@ export function Help() {
     <section id="help" aria-labelledby="help-h" className="bg-paper screen">
       <div className={wrap}>
         <Reveal className="mx-auto max-w-3xl text-center">
-          <h2 id="help-h" className="h-display text-4xl sm:text-5xl">{HELP.title}</h2>
+          <h2 id="help-h" className="h-display text-[34px]/[1.111] sm:text-5xl">{HELP.title}</h2>
           <p className="mt-4 text-lg leading-relaxed text-ink/80">{HELP.lead}</p>
         </Reveal>
         <div className="mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
@@ -488,7 +488,7 @@ export function Help() {
         <Reveal id="dealers" className="mt-16 grid scroll-mt-24 items-center gap-8 rounded-[20px] bg-navy p-6 text-white sm:p-10 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/70">Trade</p>
-            <h3 className="mt-2 text-3xl font-black italic leading-none [font-stretch:85%] sm:text-4xl">{DEALERS.title}</h3>
+            <h3 className="mt-2 text-[28px] font-black italic leading-none [font-stretch:85%] sm:text-4xl">{DEALERS.title}</h3>
             <p className="mt-4 max-w-md leading-relaxed text-white/85">{DEALERS.lead}</p>
           </div>
           <div>
