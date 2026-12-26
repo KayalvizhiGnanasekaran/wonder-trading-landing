@@ -425,7 +425,7 @@ function CountUp({ to, digits = String(to).length, suffix = '', duration = 2400 
   let d = 0
   return (
     <span ref={ref} className="whitespace-nowrap">
-      <span className="relative inline-block text-[20px] leading-[1.25] tabular-nums">
+      <span className="relative inline-block text-[22px] leading-[1.25] tabular-nums">
         <span className="invisible">{final}{suffix.startsWith('+') ? '+' : ''}</span>
         <span aria-hidden="true" className="absolute inset-0 flex">
           {[...final].map((ch, i) => {
