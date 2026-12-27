@@ -259,7 +259,7 @@ export function DealerNetwork() {
           )
         })}
       </div>
-      <figcaption className="mt-2 text-center text-[15px]"><strong className="font-extrabold">{TOTAL}+ dealers</strong> {DEALER_NET.caption}</figcaption>
+      <figcaption className="mt-14 text-center text-[15px] sm:mt-2"><strong className="font-extrabold">{TOTAL}+ dealers</strong> {DEALER_NET.caption}</figcaption>
     </figure>
   )
 }

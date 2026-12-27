@@ -1,7 +1,7 @@
-import { Header, Hero, Personas, Network, Products, Help, Visit, Footer, MobileCall } from './components/Sections.jsx'
+import { Header, Hero, Personas, Network, Products, Warranty, Help, Behind, Visit, Footer, MobileCall } from './components/Sections.jsx'
 
-// Order (client brief, 18 Dec): hero → persona bridge → pumps sold & dealers → products & accessories (finder on top)
-// → how can we help (dealers inside) → visit → footer
+// Order: hero → persona bridge → pumps sold & dealers → products & accessories (finder on top)
+// → how warranty works → how can we help → behind the pumps → visit → footer
 export default function App() {
   return (
     <>
@@ -11,7 +11,9 @@ export default function App() {
         <Personas />
         <Network />
         <Products />
+        <Warranty />
         <Help />
+        <Behind />
         <Visit />
       </main>
       <Footer />

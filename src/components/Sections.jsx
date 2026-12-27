@@ -1,9 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { CONTACT, NAV, HERO, HERO_PUMPS, PUMP_USES, DEALER_NET, PRODUCTS, ACCESSORIES, FINDER, HELP, PERSONAS } from '../content.js'
-import { RangeLineup } from './PumpRange.jsx'
-import { BorewellArt } from './Pump.jsx'
+import { CONTACT, NAV, HERO, HERO_PUMPS, PUMP_USES, DEALER_NET, PRODUCTS, ACCESSORIES, FINDER, HELP, PERSONAS, SPECS, WARRANTY, BEHIND, OTHER_RANGES } from '../content.js'
 import { DealerNetwork } from './DealerNetwork.jsx'
 import { Icon, Reveal, SectionHead } from './ui.jsx'
 
@@ -226,6 +224,7 @@ export function Personas() {
 }
 
 export function Products() {
+  const [open, setOpen] = useState(null)
   return (
     <section id="products" className="wm screen">
       <div className={wrap}>
@@ -234,12 +233,15 @@ export function Products() {
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {PRODUCTS.map(p => (
             <Reveal as="article" id={`p-${p.img}`} key={p.img} className="tile lift group flex scroll-mt-24 flex-col overflow-hidden p-6">
-              <div className="flex h-48 items-center justify-center">
-                <img src={`/assets/products/${p.img}.webp`} alt={p.name} loading="lazy" className="lift__img max-h-full max-w-full object-contain" />
-              </div>
+              <button type="button" onClick={() => setOpen(p)} aria-label={`${p.name}, ${p.use}: open full specifications`} className="flex h-48 cursor-zoom-in items-center justify-center rounded-xl focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-pen">
+                <img src={`/assets/products/${p.img}.webp`} alt="" loading="lazy" className="lift__img max-h-full max-w-full object-contain" />
+              </button>
               <p className="mt-5 text-xs font-bold uppercase tracking-[0.22em] text-pen">{p.use}</p>
               <h3 className="h-display mt-1 text-2xl">{p.name}</h3>
               <p className="mt-3 text-[15px] font-semibold text-ink">{p.hp} · <span className="font-medium text-ink/75">{p.spec}</span></p>
+              <button type="button" onClick={() => setOpen(p)} className="group/specs mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-bold text-pen">
+                Full specifications<Icon name="arrow" className="size-4 transition-transform group-hover/specs:translate-x-0.5" />
+              </button>
             </Reveal>
           ))}
           <Reveal as="article" className="flex flex-col justify-between rounded-[14px] bg-pen p-6 text-white">
@@ -264,6 +266,7 @@ export function Products() {
           ))}
         </Reveal>
       </div>
+      <ProductDialog product={open} onClose={() => setOpen(null)} />
     </section>
   )
 }
@@ -289,14 +292,14 @@ export function Visit() {
   )
 }
 
-// Full-screen footer: the range stands on one ground line; the scroll-assembled borewell lands in the middle (Pump.jsx)
+// Full-screen footer: contact, products from other ranges, back to top
 export function Footer() {
   // "…KK Nagar, Trichy – 620 021": city and pincode stay together on their own line below lg
   const full = CONTACT.address.join(' ')
   const cut = full.lastIndexOf(',')
   const footStreet = full.slice(0, cut), footCity = full.slice(cut + 1).trim()
   return (
-    <footer className="relative flex min-h-[100svh] flex-col bg-navy text-white/80 [--pump:clamp(220px,34svh,300px)] [--range:calc(var(--pump)*0.72)] sm:[--pump:clamp(260px,46svh,440px)] lg:[--pump:clamp(300px,min(56svh,30vw),600px)] lg:[--range:var(--pump)]">
+    <footer className="relative flex min-h-[100svh] flex-col bg-navy text-white/80">
       <div className="flex flex-col items-center gap-6 px-4 pt-[116px] text-center sm:pt-[124px] sm:flex-row sm:items-start sm:justify-between sm:px-7 sm:text-left">
         <div>
           <img src="/assets/logo/wt-white.svg" alt="Wonder Trading" className="mx-auto h-9 w-auto sm:mx-0" />
@@ -304,9 +307,23 @@ export function Footer() {
         </div>
         <p className="text-sm leading-relaxed sm:text-right">{CONTACT.name} · <a href={`tel:${CONTACT.tel}`} className="font-bold text-white hover:underline">{CONTACT.phone}</a><br />{footStreet},{' '}<br className="lg:hidden" /><span className="whitespace-nowrap">{footCity}</span></p>
       </div>
-      <div className="flex flex-1 items-end justify-center overflow-x-clip px-4 pb-12 pt-10 sm:px-7">
-        <RangeLineup slot={<div aria-hidden="true" className="relative h-(--pump) aspect-[120/562] shrink-0 text-white/85"><BorewellArt /></div>} />
-      </div>
+      <nav aria-labelledby="ranges-h" className="flex flex-1 flex-col justify-center px-4 py-14 sm:px-7">
+        <p id="ranges-h" className="text-xs font-bold uppercase tracking-[0.28em] text-white/70">{OTHER_RANGES.title}</p>
+        <ul className="mt-5 grid border-t border-white/15 sm:grid-cols-2 sm:gap-x-10">
+          {OTHER_RANGES.brands.map(b => (
+            <li key={b.name} className="border-b border-white/15">
+              {b.href ? (
+                <a href={b.href} target="_blank" rel="noopener noreferrer" className="group flex min-h-11 items-center justify-between gap-4 py-5 text-[clamp(1.75rem,4.4vw,3.25rem)] font-black italic leading-none text-white [font-stretch:85%] transition-colors hover:text-white/75">
+                  {b.name}<span className="sr-only"> (opens in a new tab)</span>
+                  <Icon name="arrow" className="size-7 shrink-0 -rotate-45 text-white/70 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 sm:size-9" />
+                </a>
+              ) : (
+                <span className="flex items-center py-5 text-[clamp(1.75rem,4.4vw,3.25rem)] font-black italic leading-none text-white [font-stretch:85%]">{b.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
       <div className="flex flex-col items-center gap-3 border-t border-white/10 px-4 pb-24 pt-4 text-xs text-white/50 sm:flex-row sm:justify-between sm:px-7 sm:pb-4">
         <p>© {new Date().getFullYear()} Wonder Trading, Trichy</p>
         <a href="#top" className="group inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-white/80 transition-colors hover:bg-white/10 hover:text-white">
@@ -484,6 +501,168 @@ export function Help() {
             </Reveal>
           ))}
         </div>
+      </div>
+    </section>
+  )
+}
+
+// Product detail: a page-sized view with the catalogue's technical data, outlet sizes, materials and applications.
+// Native <dialog> gives the focus trap and Escape; the page underneath stops scrolling while it is open.
+function ProductDialog({ product, onClose }) {
+  const ref = useRef(null)
+  const spec = product && SPECS[product.img]
+  useEffect(() => {
+    const d = ref.current
+    if (!d || !product) return
+    if (!d.open) d.showModal()
+    d.querySelector('[data-close]')?.focus()
+    document.documentElement.classList.add('modal-open')
+    d.querySelector('.dlg-scroll')?.scrollTo(0, 0)
+  }, [product])
+  useEffect(() => {
+    const d = ref.current
+    const done = () => { document.documentElement.classList.remove('modal-open'); onClose() }
+    d.addEventListener('close', done)
+    return () => d.removeEventListener('close', done)
+  }, [onClose])
+  const ask = product && `${CONTACT.whatsapp}?text=${encodeURIComponent(`Hi, I would like today's price for the ${product.name} (${product.use}).`)}`
+  return (
+    <dialog ref={ref} aria-labelledby="dlg-title" className="dlg m-0 h-[100dvh] max-h-none w-full max-w-none bg-paper p-0 text-ink backdrop:bg-ink/60">
+      {product && spec && (
+        <div className="dlg-scroll flex h-full flex-col overflow-y-auto overscroll-contain">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-ink/10 bg-paper/90 px-4 py-3 backdrop-blur sm:px-7">
+            <p className="truncate text-xs font-bold uppercase tracking-[0.22em] text-pen">Catalogue · page {String(spec.page).padStart(2, '0')}</p>
+            <button type="button" onClick={() => ref.current.close()} data-close className="btn btn--line !min-h-11 !px-4">
+              <Icon name="close" className="size-5" />Close
+            </button>
+          </div>
+          <div className="mx-auto grid w-full max-w-6xl flex-1 gap-8 px-4 py-8 sm:px-7 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:py-12">
+            <div className="lg:sticky lg:top-24 lg:self-start">
+              <div className="tile flex aspect-square max-h-[46svh] w-full items-center justify-center p-6 sm:p-10 lg:max-h-none">
+                <img src={`/assets/products/${product.img}.webp`} alt={product.name} className="max-h-full max-w-full object-contain" />
+              </div>
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.22em] text-pen">{product.use}</p>
+              <h2 id="dlg-title" className="h-display mt-1 text-[34px]/[1.05] sm:text-5xl">{product.name}</h2>
+
+              <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.22em] text-ink/70">Technical data</h3>
+              <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                {spec.stats.map(([k, v]) => (
+                  <div key={k} className="rounded-xl bg-white p-4 shadow-[0_10px_24px_-20px_rgba(16,40,112,.6)]">
+                    <dt className="text-xs font-bold uppercase tracking-[0.18em] text-ink/60">{k}</dt>
+                    <dd className="mt-1 text-lg font-extrabold leading-snug text-pen">{v}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.22em] text-ink/70">Nominal outlet size (mm)</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {spec.outlets.map(o => <li key={o} className="rounded-lg bg-pen px-3.5 py-2 text-base font-extrabold tabular-nums text-white">{o}</li>)}
+              </ul>
+
+              <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.22em] text-ink/70">Material specification</h3>
+              {spec.materials.map(([group, rows]) => (
+                <div key={group} className="mt-3 overflow-hidden rounded-xl bg-white shadow-[0_10px_24px_-20px_rgba(16,40,112,.6)]">
+                  <p className="bg-pen/[.07] px-4 py-2.5 text-sm font-black uppercase tracking-[0.18em] text-pen">{group}</p>
+                  <dl className="divide-y divide-ink/10">
+                    {rows.map(([part, mat]) => (
+                      <div key={part} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-4 px-4 py-2.5 text-[15px]">
+                        <dt className="font-semibold text-ink/70">{part}</dt>
+                        <dd className="font-bold text-ink">{mat}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+
+              {spec.features && <>
+                <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.22em] text-ink/70">Features</h3>
+                <ul className="mt-3 space-y-2">
+                  {spec.features.map(f => <li key={f} className="flex gap-2.5 text-[15px] font-semibold"><Icon name="check" className="mt-0.5 size-5 shrink-0 text-pen" />{f}</li>)}
+                </ul>
+              </>}
+
+              <h3 className="mt-8 text-sm font-bold uppercase tracking-[0.22em] text-ink/70">Applications</h3>
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {spec.applications.map(a => <li key={a} className="rounded-full bg-white px-3.5 py-2 text-[15px] font-semibold text-ink shadow-[0_8px_18px_-16px_rgba(16,40,112,.7)]">{a}</li>)}
+              </ul>
+
+              <div className="mt-10 flex flex-wrap gap-3 pb-20 sm:pb-0">
+                <a href={`tel:${CONTACT.tel}`} className="btn btn--pen"><Icon name="phone" className="size-5" />Call for today's price</a>
+                <a href={ask} target="_blank" rel="noopener noreferrer" className="btn btn--line"><Icon name="whatsapp" className="size-5" />Ask on WhatsApp</a>
+                <a href={HERO.catalogue} download className="btn btn--line">Download catalogue<Icon name="arrow" className="size-5 rotate-90" /></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </dialog>
+  )
+}
+
+// How warranty works: year 1 warranty → year 2 service warranty, then the three things a buyer does
+export function Warranty() {
+  return (
+    <section id="warranty" aria-labelledby="warranty-h" className="screen bg-navy text-white">
+      <div className={wrap}>
+        <Reveal className="max-w-3xl">
+          <h2 id="warranty-h" className="text-[34px] font-black italic leading-[1.111] tracking-[-0.01em] [font-stretch:85%] sm:text-5xl">{WARRANTY.title}</h2>
+          <p className="mt-4 text-lg leading-relaxed text-white/80">{WARRANTY.lead}</p>
+        </Reveal>
+        <Reveal as="ol" className="mt-10 grid overflow-hidden rounded-[18px] ring-1 ring-white/15 sm:grid-cols-2">
+          {WARRANTY.years.map((y, i) => (
+            <li key={y.tag} className={`relative p-6 sm:p-8 ${i ? 'border-t border-white/15 bg-white/[.05] sm:border-l sm:border-t-0' : 'bg-white/[.11]'}`}>
+              <p className="text-xs font-bold uppercase tracking-[0.28em] text-white/70">{y.tag}</p>
+              <p className="mt-2 text-[28px] font-black italic leading-none [font-stretch:85%] sm:text-4xl">{y.title}</p>
+              <p className="mt-3 leading-relaxed text-white/80">{y.text}</p>
+              {i === 0 && <Icon name="arrow" className="absolute bottom-6 right-6 hidden size-7 text-white/50 sm:block" />}
+            </li>
+          ))}
+        </Reveal>
+        <ol className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6">
+          {WARRANTY.steps.map((s, i) => (
+            <Reveal as="li" key={s.title} className="flex gap-4">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-pen"><Icon name={s.icon} className="size-6" /></span>
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.22em] text-white/60">Step {i + 1}</p>
+                <h3 className="mt-1 text-2xl font-black italic leading-tight [font-stretch:85%]">{s.title}</h3>
+                <p className="mt-2 leading-relaxed text-white/80">{s.text}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+        <Reveal className="mt-10">
+          <a href={`tel:${CONTACT.tel}`} className="btn bg-white text-pen hover:bg-paper"><Icon name="phone" className="size-5" />Warranty help · {CONTACT.phone}</a>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+// Behind the pumps: the manufacturing unit, from the catalogue's own photos
+function Photo({ p, className = '' }) {
+  return (
+    <figure className={`relative overflow-hidden rounded-[18px] bg-ink/10 ${className}`}>
+      <img src={`/assets/behind/${p.img}.webp`} alt={p.caption} loading="lazy" className="h-full w-full object-cover" />
+      <figcaption className="absolute inset-x-0 bottom-0 bg-linear-to-t from-ink/80 to-transparent px-5 pb-4 pt-12 text-[15px] font-bold text-white">{p.caption}</figcaption>
+    </figure>
+  )
+}
+
+export function Behind() {
+  const [first, ...rest] = BEHIND.photos
+  return (
+    <section id="behind" aria-labelledby="behind-h" className="screen bg-white">
+      <div className={wrap}>
+        <Reveal className="max-w-3xl">
+          <h2 id="behind-h" className="h-display text-[34px]/[1.111] sm:text-5xl">{BEHIND.title}</h2>
+          <p className="mt-4 text-lg leading-relaxed text-ink/80">{BEHIND.lead}</p>
+        </Reveal>
+        <Reveal className="mt-10 grid gap-4 sm:h-[min(62svh,640px)] sm:grid-cols-2 sm:grid-rows-[1.5fr_1fr] lg:h-[min(58svh,560px)] lg:grid-cols-[1.6fr_1fr] lg:grid-rows-2">
+          <Photo p={first} className="aspect-[4/3] sm:col-span-2 sm:aspect-auto lg:col-span-1 lg:row-span-2" />
+          {rest.map(p => <Photo key={p.img} p={p} className="aspect-[4/3] sm:aspect-auto" />)}
+        </Reveal>
       </div>
     </section>
   )

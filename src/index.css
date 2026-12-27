@@ -110,3 +110,12 @@ html { scroll-behavior: smooth; }
   .finder-in, .hero-strips, .menu-in { animation: none; }
 }
 }
+
+/* No copying images: no drag ghost, no iOS long-press callout, no selection highlight */
+img, picture, canvas, video { -webkit-user-drag: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* Product detail dialog */
+html.modal-open { overflow: hidden; }
+.dlg[open] { animation: dlg-in .32s cubic-bezier(.2, .7, .2, 1); }
+@keyframes dlg-in { from { opacity: 0; transform: translateY(18px) scale(.985); } }
+@media (prefers-reduced-motion: reduce) { .dlg[open] { animation: none; } }

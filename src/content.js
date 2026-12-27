@@ -155,3 +155,113 @@ export const HELP = {
     { icon: 'wrench', title: 'Need technical help?', text: 'Our team guides your plumber and electrician by phone, and helps with warranty on billed pumps.', cta: 'Call for support', href: 'tel' },
   ],
 }
+
+// Product detail view (opens from a product image). Every figure is copied from the product catalogue, page by page.
+// stats: the catalogue's "Technical Data" row; outlets: nominal outlet size (mm); materials: "Material Specification".
+export const SPECS = {
+  openwell: {
+    page: 3,
+    stats: [['Power', '0.5–3.0 HP single phase · 1.0–3.0 HP three phase'], ['Max head', '40 m'], ['Discharge', '600 lpm'], ['Supply', '220–240 V single phase, 50 Hz · 380–415 V three phase']],
+    outlets: ['25', '40', '50', '75'],
+    materials: [
+      ['Pump', [['Doom', 'Cast Iron'], ['Impeller', 'Cast Iron, SS'], ['Flange', 'Cast Iron'], ['Strainer', 'SS 202']]],
+      ['Motor', [['Body', 'SS'], ['Housing', 'Cast Iron'], ['Rotor shaft', 'SS 420'], ['Thrust bearing', 'Carbon'], ['Bearing bush', 'LTB4'], ['Seal', 'Rubber Oil Seal']]],
+    ],
+    applications: ['Gardens & Farms', 'Domestic Water Supply', 'Rural Water Supply', 'Agriculture', 'Irrigation'],
+  },
+  'openwell-big': {
+    page: 4,
+    stats: [['Power', '3.0–15.0 HP'], ['Max head', '55 m'], ['Discharge', '1500 lpm'], ['Supply', '380–415 V three phase, 50 Hz']],
+    outlets: ['50', '65', '75', '100'],
+    materials: [
+      ['Pump', [['Doom', 'Cast Iron'], ['Impeller', 'Cast Iron'], ['Flange', 'Cast Iron'], ['Strainer', 'SS 202']]],
+      ['Motor', [['Body', 'SS, Cast Iron'], ['Housing', 'Cast Iron'], ['Rotor shaft', 'SS 410'], ['Thrust bearing', 'Carbon'], ['Bearing bush', 'LTB4'], ['Seal', 'Rubber Oil Seal']]],
+    ],
+    applications: ['Agriculture', 'Domestic & Gardens', 'Irrigation', 'Farms', 'Rural Water Supply'],
+  },
+  selfpriming: {
+    page: 5,
+    stats: [['Power', '0.5–1.5 HP'], ['Max head', '60 m'], ['Discharge', '60 lpm'], ['Supply', '160–240 V single phase, 50 Hz']],
+    outlets: ['25×25'],
+    materials: [
+      ['Motor', [['Body', 'Alum'], ['Impeller', 'Forged Brass'], ['Flange', 'Cast Iron'], ['Casing', 'Cast Iron'], ['End cover', 'CI, Sheet Metal'], ['Bracket', 'Cast Iron'], ['Rotor shaft', 'SS 410']]],
+    ],
+    applications: ['Residential Areas', 'Car Washing & Small Fountains', 'Solar Heater Systems', 'Gardens & Lawn Watering', 'Domestic Water Supply'],
+    features: ['Stainless Steel Shaft', 'Fitted with Thermal Overload Protector', 'Forged Gunmetal Impellers', 'Aluminium & Cast Iron Body'],
+  },
+  booster: {
+    page: 6,
+    stats: [['Power', '0.5–2.0 HP'], ['Max head', '60 m'], ['Discharge', '140 lpm'], ['Supply', '160–240 V single phase, 50 Hz']],
+    outlets: ['25×25'],
+    materials: [
+      ['Motor', [['Casing', 'Cast Iron'], ['Impeller', 'SS'], ['Pump shaft', 'SS 410'], ['Mechanical seal', 'Ceramic']]],
+    ],
+    applications: ['Domestic Water Supply', 'Multi Outlet Shower Pumps', 'Pressure Boosting Areas', 'Rain Shower', 'Apartments'],
+  },
+  monoblock: {
+    page: 7,
+    stats: [['Power', '0.5–2.0 HP'], ['Max head', '38 m'], ['Discharge', '850 lpm'], ['Supply', '160–240 V single phase, 50 Hz']],
+    outlets: ['25×25', '32×25', '40×40', '50×50', '65×60', '80×80'],
+    materials: [
+      ['Motor', [['Body', 'Cast Iron'], ['Impeller', 'Cast Iron, Forged Brass'], ['Flange', 'Cast Iron'], ['Casing', 'Cast Iron'], ['End cover', 'Sheet Metal'], ['Bracket', 'Cast Iron'], ['Rotor shaft', 'SS 410']]],
+    ],
+    applications: ['Domestic Water Supply', 'Industrial Usage', 'Rural Water Supply', 'Agriculture', 'Farms'],
+  },
+  borewell4: {
+    page: 8,
+    stats: [['Power', '0.5–3.0 HP single phase · 1.0–7.5 HP three phase'], ['Max head', '480 m'], ['Discharge', '400 lpm'], ['Supply', '220 V single phase · 380–415 V three phase, 50 Hz']],
+    outlets: ['32', '40', '50', '65'],
+    materials: [
+      ['Pump', [['Housing', 'Cast Iron'], ['Diffuser', 'Noryl'], ['Impeller', 'Noryl'], ['Pump shaft', 'SS 410'], ['Sleeve', 'SS 410'], ['NRV body', 'Cast Iron'], ['Guide bushes', 'LTB4'], ['Strainer', 'SS 202']]],
+      ['Motor', [['Body', 'SS 304'], ['Housing', 'Cast Iron'], ['Rotor shaft', 'SS 410'], ['Thrust bearing', 'Carbon'], ['Bearing bush', 'LTB4']]],
+    ],
+    applications: ['Domestic & Industrial Water Supply', 'Agriculture', 'Sprinkler & Drip Irrigation', 'Water Treatment Plant & Fire Fighting'],
+  },
+  suction: {
+    page: 9,
+    stats: [['Power', '0.5–1.0 HP'], ['Max head', '40 m'], ['Discharge', '57 lpm'], ['Supply', '160–240 V single phase, 50 Hz'], ['Speed', '1440 rpm']],
+    outlets: ['25×25'],
+    materials: [
+      ['Pump', [['Body & bracket', 'Cast Iron'], ['Impeller', 'Forged Brass'], ['Pump shaft', 'SS 410'], ['Casing & flange', 'Cast Iron']]],
+    ],
+    applications: ['Civil Applications', 'Overhead Storage Water Tank Filling', 'Pressure Boosting for Residential Buildings', 'Proven Pump for Corporation Water Suction Purpose'],
+  },
+}
+
+// How warranty works — only terms already on the price list and site ("one year warranty" on all products,
+// "1 year warranty + 1 year service warranty, with bill", phone help with warranty on billed pumps).
+export const WARRANTY = {
+  title: 'How warranty works',
+  lead: 'Every product comes with a one-year warranty and a one-year service warranty, with the bill.',
+  years: [
+    { tag: 'Year 1', title: 'Warranty', text: 'One-year warranty on every product we sell.' },
+    { tag: 'Year 2', title: 'Service warranty', text: 'One more year of service warranty, with the bill.' },
+  ],
+  steps: [
+    { icon: 'check', title: 'Buy with a bill', text: 'The warranty comes with the bill, so keep it safe. We test your pump in front of you before it leaves the shop.' },
+    { icon: 'phone', title: 'Call us first', text: 'If the pump gives trouble, call us and keep your bill ready.' },
+    { icon: 'wrench', title: 'We guide the fix', text: 'Our team guides your plumber and electrician by phone and helps with the warranty on billed pumps.' },
+  ],
+}
+
+// Behind the pumps — the manufacturing unit (catalogue page 11, the client's own photos)
+export const BEHIND = {
+  title: 'Behind the pumps',
+  lead: 'Our manufacturing unit, where submersible and openwell pumps are assembled, tested and packed.',
+  photos: [
+    { img: 'unit', caption: 'Submersible and openwell unit' },
+    { img: 'assembly', caption: 'Assembly' },
+    { img: 'packing', caption: 'Testing & packing' },
+  ],
+}
+
+// Footer: products from other ranges. No link for Jetfos until the client gives one.
+export const OTHER_RANGES = {
+  title: 'Products from other ranges',
+  brands: [
+    { name: 'Vanora Pumps', href: 'https://www.vanorapumps.com/' },
+    { name: 'Sharp Hydro Pumps', href: 'https://www.sharphydroproducts.com/' },
+    { name: 'Lakshmi Pumps', href: 'https://www.lakshmipumps.com/' },
+    { name: 'Jetfos Pumps' },
+  ],
+}
